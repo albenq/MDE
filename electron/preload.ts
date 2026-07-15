@@ -1,0 +1,52 @@
+import { contextBridge, ipcRenderer } from 'electron'
+import { IPC_CHANNELS } from '../shared/ipc-channels'
+
+const electronAPI = {
+  // 文件操作
+  openFile: () => ipcRenderer.invoke(IPC_CHANNELS.FILE_OPEN),
+  saveFile: (content: string) => ipcRenderer.invoke(IPC_CHANNELS.FILE_SAVE, content),
+  saveFileAs: (content: string) => ipcRenderer.invoke(IPC_CHANNELS.FILE_SAVE_AS, content),
+  getFileContent: () => ipcRenderer.invoke(IPC_CHANNELS.FILE_GET_CONTENT),
+  setFileContent: (content: string) => ipcRenderer.invoke(IPC_CHANNELS.FILE_SET_CONTENT, content),
+  getFilePath: () => ipcRenderer.invoke(IPC_CHANNELS.FILE_GET_PATH),
+
+  // 窗口操作
+  minimizeWindow: () => ipcRenderer.send(IPC_CHANNELS.WINDOW_MINIMIZE),
+  maximizeWindow: () => ipcRenderer.send(IPC_CHANNELS.WINDOW_MAXIMIZE),
+  closeWindow: () => ipcRenderer.send(IPC_CHANNELS.WINDOW_CLOSE),
+  isMaximized: () => ipcRenderer.invoke(IPC_CHANNELS.WINDOW_IS_MAXIMIZED),
+
+  // 导出
+  exportHTML: (html: string) => ipcRenderer.invoke(IPC_CHANNELS.EXPORT_HTML, html),
+  exportPDF: () => ipcRenderer.invoke(IPC_CHANNELS.EXPORT_PDF),
+
+  // 主题
+  getTheme: () => ipcRenderer.invoke(IPC_CHANNELS.THEME_GET),
+  setTheme: (theme: string) => ipcRenderer.invoke(IPC_CHANNELS.THEME_SET, theme),
+
+  // 自动保存
+  setAutosave: (enabled: boolean) => ipcRenderer.invoke(IPC_CHANNELS.AUTOSAVE_SET, enabled),
+  getAutosave: () => ipcRenderer.invoke(IPC_CHANNELS.AUTOSAVE_GET),
+
+  // 配置持久化
+  loadConfig: () => ipcRenderer.invoke(IPC_CHANNELS.CONFIG_LOAD),
+  saveConfig: (config: Record<string, unknown>) => ipcRenderer.invoke(IPC_CHANNELS.CONFIG_SAVE, config),
+
+  // 菜单事件监听
+  onMenuEvent: (channel: string, callback: (...args: unknown[]) => void) => {
+    const validChannels = Object.values(IPC_CHANNELS).filter(c => c.startsWith('menu:'))
+    if (validChannels.includes(channel as typeof IPC_CHANNELS[keyof typeof IPC_CHANNELS])) {
+      ipcRenderer.on(channel, (_event, ...args) => callback(...args))
+    }
+  },
+  removeMenuListener: (channel: string) => {
+    ipcRenderer.removeAllListeners(channel)
+  },
+
+  // 文件变化监听
+  onFileChanged: (callback: (content: string, filePath: string) => void) => {
+    ipcRenderer.on('file:changed', (_event, content, filePath) => callback(content, filePath))
+  }
+}
+
+contextBridge.exposeInMainWorld('electronAPI', electronAPI)
