@@ -5,6 +5,8 @@
 export const IPC_CHANNELS = {
   // 文件操作
   FILE_OPEN: 'file:open',
+  FILE_OPEN_PATH: 'file:open-path',
+  FILE_GET_PENDING_PATH: 'file:get-pending-path',
   FILE_SAVE: 'file:save',
   FILE_SAVE_AS: 'file:save-as',
   FILE_GET_CONTENT: 'file:get-content',

@@ -44,6 +44,50 @@ export const fileService = {
   },
 
   /**
+   * 通过文件路径直接打开（Windows 文件关联双击触发）
+   */
+  async openByPath(filePath: string): Promise<FileResult> {
+    try {
+      if (!window.electronAPI) {
+        console.warn('[FileService] electronAPI not available (running in browser?)')
+        return { success: false, error: 'electronAPI not available' }
+      }
+
+      const result = await window.electronAPI.openFileByPath(filePath)
+      if (result.success && result.content !== undefined) {
+        const store = useDocumentStore.getState()
+        store.setContent(result.content)
+        store.setFilePath(result.filePath || null)
+        store.setIsDirty(false)
+      }
+
+      return result
+    } catch (err) {
+      console.error('[FileService] Error opening file by path:', err)
+      return { success: false, error: String(err) }
+    }
+  },
+
+  /**
+   * 拉取并打开主进程记录的待打开文件（Windows 文件关联，兜底启动时序）
+   */
+  async openPendingFilePath(): Promise<FileResult> {
+    try {
+      if (!window.electronAPI) {
+        return { success: false, error: 'electronAPI not available' }
+      }
+      const { filePath } = await window.electronAPI.getPendingOpenFilePath()
+      if (!filePath) {
+        return { success: false }
+      }
+      return await this.openByPath(filePath)
+    } catch (err) {
+      console.error('[FileService] Error opening pending file:', err)
+      return { success: false, error: String(err) }
+    }
+  },
+
+  /**
    * 保存文件（另存为当前无路径时）
    */
   async save(content?: string): Promise<FileResult> {

@@ -7,6 +7,8 @@ interface ElectronAPI {
   getFileContent: () => Promise<{ content: string; filePath: string | null }>
   setFileContent: (content: string) => Promise<{ success: boolean }>
   getFilePath: () => Promise<{ filePath: string | null }>
+  openFileByPath: (filePath: string) => Promise<{ success: boolean; content?: string; filePath?: string; error?: string }>
+  getPendingOpenFilePath: () => Promise<{ filePath: string | null }>
 
   minimizeWindow: () => void
   maximizeWindow: () => void
@@ -29,6 +31,7 @@ interface ElectronAPI {
   onMenuEvent: (channel: string, callback: (...args: unknown[]) => void) => void
   removeMenuListener: (channel: string) => void
   onFileChanged: (callback: (content: string, filePath: string) => void) => void
+  onOpenFilePath: (callback: (filePath: string) => void) => void
 }
 
 interface Window {

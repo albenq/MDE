@@ -31,13 +31,40 @@
     "asarUnpack": [],
     "win": {
       "target": [
-        "portable"
+        "portable",
+        "nsis"
       ],
       "icon": "public/icon.ico",
-      "artifactName": "${productName}-${version}-portable-${arch}.${ext}",
+      "artifactName": "${productName}-${version}-${arch}.${ext}",
       "sign": null,
       "signAndEditExecutable": false
     },
+    "fileAssociations": [
+      {
+        "ext": "md",
+        "name": "Markdown",
+        "description": "Markdown 文档",
+        "role": "Editor"
+      },
+      {
+        "ext": "markdown",
+        "name": "Markdown",
+        "description": "Markdown 文档",
+        "role": "Editor"
+      },
+      {
+        "ext": "mdown",
+        "name": "Markdown",
+        "description": "Markdown 文档",
+        "role": "Editor"
+      },
+      {
+        "ext": "mdx",
+        "name": "Markdown",
+        "description": "Markdown 文档",
+        "role": "Editor"
+      }
+    ],
     "electronDist": "node_modules/electron/dist",
     "nsis": {
       "oneClick": false,

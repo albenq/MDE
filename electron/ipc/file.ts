@@ -6,6 +6,12 @@ import { IPC_CHANNELS } from '../../shared/ipc-channels'
 // 当前打开的文件状态
 let currentFilePath: string | null = null
 let currentFileContent: string = ''
+// 待打开的文件路径（渲染进程挂载后拉取，兜底事件时序问题）
+let pendingOpenFilePath: string | null = null
+
+export function setPendingOpenFilePath(filePath: string | null): void {
+  pendingOpenFilePath = filePath
+}
 
 export function registerFileIPC(): void {
   ipcMain.handle(IPC_CHANNELS.FILE_OPEN, async () => {
@@ -61,6 +67,28 @@ export function registerFileIPC(): void {
 
   ipcMain.handle(IPC_CHANNELS.FILE_GET_PATH, () => {
     return { filePath: currentFilePath }
+  })
+
+  // 通过文件路径打开（Windows 文件关联双击触发）
+  ipcMain.handle(IPC_CHANNELS.FILE_OPEN_PATH, async (_event, filePath: string) => {
+    if (!filePath) {
+      return { success: false, error: 'filePath is required' }
+    }
+    try {
+      const content = await readFile(filePath, 'utf-8')
+      currentFilePath = filePath
+      currentFileContent = content
+      return { success: true, content, filePath }
+    } catch (err) {
+      return { success: false, error: String(err) }
+    }
+  })
+
+  // 渲染进程挂载后拉取待打开文件（兜底启动时序）
+  ipcMain.handle(IPC_CHANNELS.FILE_GET_PENDING_PATH, () => {
+    const filePath = pendingOpenFilePath
+    pendingOpenFilePath = null
+    return { filePath }
   })
 }
 

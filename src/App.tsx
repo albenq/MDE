@@ -187,11 +187,21 @@ const App: React.FC<AppProps> = ({ onMounted }) => {
 
     window.addEventListener('keydown', handleGlobalKeydown)
 
+    // 监听 Windows 文件关联双击打开事件
+    const handleOpenFilePath = (filePath: string) => {
+      fileService.openByPath(filePath)
+    }
+    window.electronAPI.onOpenFilePath(handleOpenFilePath)
+
+    // 拉取主进程记录的待打开文件（兜底启动时序）
+    fileService.openPendingFilePath()
+
     return () => {
       for (const channel of Object.keys(menuActions)) {
         window.electronAPI?.removeMenuListener(channel)
       }
       window.removeEventListener('keydown', handleGlobalKeydown)
+      window.electronAPI?.removeMenuListener('file:open-path')
     }
   }, [])
 
@@ -328,10 +338,10 @@ const App: React.FC<AppProps> = ({ onMounted }) => {
   // 导出 HTML
   const handleExportHTML = useCallback(async () => {
     const content = documentStore.content
-    const result = await renderMarkdown(content)
+    const result = await renderMarkdown(content, documentStore.filePath)
     const fullHtml = wrapHTML(result.html, editorStore.theme, editorStore.fontSize)
     await exportService.exportHTML(fullHtml)
-  }, [documentStore.content, editorStore.theme, editorStore.fontSize])
+  }, [documentStore.content, documentStore.filePath, editorStore.theme, editorStore.fontSize])
 
   // 切换目录显示
   const handleToggleToc = useCallback(() => {
@@ -397,6 +407,7 @@ const App: React.FC<AppProps> = ({ onMounted }) => {
                 <MarkdownPreview
                   ref={previewRef}
                   content={documentStore.content}
+                  filePath={documentStore.filePath}
                   onTocChange={handleTocChange}
                   onStatsChange={handleStatsChange}
                   onScroll={handlePreviewScroll}

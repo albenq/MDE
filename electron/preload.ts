@@ -9,6 +9,8 @@ const electronAPI = {
   getFileContent: () => ipcRenderer.invoke(IPC_CHANNELS.FILE_GET_CONTENT),
   setFileContent: (content: string) => ipcRenderer.invoke(IPC_CHANNELS.FILE_SET_CONTENT, content),
   getFilePath: () => ipcRenderer.invoke(IPC_CHANNELS.FILE_GET_PATH),
+  openFileByPath: (filePath: string) => ipcRenderer.invoke(IPC_CHANNELS.FILE_OPEN_PATH, filePath),
+  getPendingOpenFilePath: () => ipcRenderer.invoke(IPC_CHANNELS.FILE_GET_PENDING_PATH),
 
   // 窗口操作
   minimizeWindow: () => ipcRenderer.send(IPC_CHANNELS.WINDOW_MINIMIZE),
@@ -46,6 +48,11 @@ const electronAPI = {
   // 文件变化监听
   onFileChanged: (callback: (content: string, filePath: string) => void) => {
     ipcRenderer.on('file:changed', (_event, content, filePath) => callback(content, filePath))
+  },
+
+  // 文件关联双击打开监听 (Windows)
+  onOpenFilePath: (callback: (filePath: string) => void) => {
+    ipcRenderer.on(IPC_CHANNELS.FILE_OPEN_PATH, (_event, filePath) => callback(filePath))
   }
 }
 

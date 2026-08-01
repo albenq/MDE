@@ -10,6 +10,7 @@ export interface MarkdownPreviewHandle {
 
 interface MarkdownPreviewProps {
   content: string
+  filePath?: string | null
   onTocChange?: (toc: TocItem[]) => void
   onStatsChange?: (wordCount: number, charCount: number) => void
   onScroll?: (scrollTop: number, scrollHeight: number, clientHeight: number) => void
@@ -17,6 +18,7 @@ interface MarkdownPreviewProps {
 
 export const MarkdownPreview = forwardRef<MarkdownPreviewHandle, MarkdownPreviewProps>(({
   content,
+  filePath,
   onTocChange,
   onStatsChange,
   onScroll
@@ -40,7 +42,7 @@ export const MarkdownPreview = forwardRef<MarkdownPreviewHandle, MarkdownPreview
   }), [])
 
   // 渲染 Markdown (防抖)
-  const performRender = useCallback(async (markdown: string) => {
+  const performRender = useCallback(async (markdown: string, filePathArg?: string | null) => {
     if (!markdown) {
       setHtml('')
       setRenderError(null)
@@ -53,7 +55,7 @@ export const MarkdownPreview = forwardRef<MarkdownPreviewHandle, MarkdownPreview
     setRenderError(null)
 
     try {
-      const result = await renderMarkdown(markdown)
+      const result = await renderMarkdown(markdown, filePathArg ?? null)
       const fullHtml = wrapHTML(result.html, theme, fontSize)
       setHtml(fullHtml)
       onTocChange?.(result.toc)
@@ -76,7 +78,7 @@ export const MarkdownPreview = forwardRef<MarkdownPreviewHandle, MarkdownPreview
       clearTimeout(debounceTimerRef.current)
     }
     debounceTimerRef.current = setTimeout(() => {
-      performRender(content)
+      performRender(content, filePath)
     }, 300)
 
     return () => {
@@ -84,7 +86,7 @@ export const MarkdownPreview = forwardRef<MarkdownPreviewHandle, MarkdownPreview
         clearTimeout(debounceTimerRef.current)
       }
     }
-  }, [content, performRender])
+  }, [content, filePath, performRender])
 
   return (
     <div className="preview-pane">
