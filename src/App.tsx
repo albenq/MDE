@@ -13,8 +13,9 @@ import { fileService } from './services/file-service'
 import { exportService } from './services/export-service'
 import { applyLightTheme } from './themes/light'
 import { applyDarkTheme } from './themes/dark'
+import { renderMarkdownLazy, wrapHTMLLazy } from './services/render-loader'
 import type { TocItem } from './components/Preview/renderer'
-import { renderMarkdown, wrapHTML } from './components/Preview/renderer'
+import { KATEX_CSS_URL } from './constants/katex'
 
 interface AppProps {
   onMounted?: () => void
@@ -130,6 +131,12 @@ const App: React.FC<AppProps> = ({ onMounted }) => {
       action: () => handleExportHTML()
     },
     {
+      id: 'export-pdf',
+      label: '导出 PDF',
+      shortcut: '',
+      action: () => handleExportPDF()
+    },
+    {
       id: 'toggle-theme',
       label: '切换主题',
       shortcut: '',
@@ -160,7 +167,7 @@ const App: React.FC<AppProps> = ({ onMounted }) => {
       'menu:save': () => fileService.save(),
       'menu:save-as': () => fileService.saveAs(),
       'menu:export-html': () => handleExportHTML(),
-      'menu:export-pdf': () => exportService.exportPDF(),
+      'menu:export-pdf': () => handleExportPDF(),
       'menu:toggle-bold': () => { /* already handled by keymap */ },
       'menu:toggle-italic': () => { /* already handled by keymap */ },
       'menu:insert-link': () => { /* already handled by keymap */ },
@@ -338,9 +345,17 @@ const App: React.FC<AppProps> = ({ onMounted }) => {
   // 导出 HTML
   const handleExportHTML = useCallback(async () => {
     const content = documentStore.content
-    const result = await renderMarkdown(content, documentStore.filePath)
-    const fullHtml = wrapHTML(result.html, editorStore.theme, editorStore.fontSize)
+    const result = await renderMarkdownLazy(content, documentStore.filePath)
+    const fullHtml = await wrapHTMLLazy(result.html, editorStore.theme, editorStore.fontSize, KATEX_CSS_URL)
     await exportService.exportHTML(fullHtml)
+  }, [documentStore.content, documentStore.filePath, editorStore.theme, editorStore.fontSize])
+
+  // 导出 PDF（默认保存路径 = md 文件同目录同名 .pdf）
+  const handleExportPDF = useCallback(async () => {
+    const content = documentStore.content
+    const result = await renderMarkdownLazy(content, documentStore.filePath)
+    const fullHtml = await wrapHTMLLazy(result.html, editorStore.theme, editorStore.fontSize, KATEX_CSS_URL)
+    await exportService.exportPDF(fullHtml, documentStore.filePath)
   }, [documentStore.content, documentStore.filePath, editorStore.theme, editorStore.fontSize])
 
   // 切换目录显示
@@ -364,6 +379,7 @@ const App: React.FC<AppProps> = ({ onMounted }) => {
         onSearch={() => setShowSearch(true)}
         onToggleToc={handleToggleToc}
         onExportHTML={handleExportHTML}
+        onExportPDF={handleExportPDF}
         onZoomIn={handleZoomIn}
         onZoomOut={handleZoomOut}
       />

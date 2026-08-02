@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef, forwardRef, useImperativeHandle } from 'react'
-import { renderMarkdown, wrapHTML, TocItem } from './renderer'
+import type { TocItem } from './renderer'
+import { renderMarkdownLazy, wrapHTMLLazy } from '../../services/render-loader'
 import { PreviewFrame, PreviewFrameHandle } from './PreviewFrame'
 import { useEditorStore } from '../../store/editor'
 
@@ -55,8 +56,8 @@ export const MarkdownPreview = forwardRef<MarkdownPreviewHandle, MarkdownPreview
     setRenderError(null)
 
     try {
-      const result = await renderMarkdown(markdown, filePathArg ?? null)
-      const fullHtml = wrapHTML(result.html, theme, fontSize)
+      const result = await renderMarkdownLazy(markdown, filePathArg ?? null)
+      const fullHtml = await wrapHTMLLazy(result.html, theme, fontSize)
       setHtml(fullHtml)
       onTocChange?.(result.toc)
       onStatsChange?.(result.wordCount, result.charCount)

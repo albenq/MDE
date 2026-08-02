@@ -21,15 +21,18 @@ export const exportService = {
   },
 
   /**
-   * 打印/导出为 PDF
+   * 导出为 PDF（html: 完整 HTML 文档，filePath: 当前 md 文件路径，用于默认保存位置）
    */
-  async exportPDF(): Promise<{ success: boolean; error?: string }> {
+  async exportPDF(
+    html: string,
+    filePath?: string | null
+  ): Promise<{ success: boolean; filePath?: string; error?: string; canceled?: boolean }> {
     try {
       if (!window.electronAPI) {
         return { success: false, error: 'electronAPI not available' }
       }
 
-      const result = await window.electronAPI.exportPDF()
+      const result = await window.electronAPI.exportPDF(html, filePath ?? null)
       return result
     } catch (err) {
       console.error('[ExportService] Error exporting PDF:', err)

@@ -20,7 +20,7 @@ const electronAPI = {
 
   // 导出
   exportHTML: (html: string) => ipcRenderer.invoke(IPC_CHANNELS.EXPORT_HTML, html),
-  exportPDF: () => ipcRenderer.invoke(IPC_CHANNELS.EXPORT_PDF),
+  exportPDF: (html: string, filePath?: string | null) => ipcRenderer.invoke(IPC_CHANNELS.EXPORT_PDF, html, filePath),
 
   // 主题
   getTheme: () => ipcRenderer.invoke(IPC_CHANNELS.THEME_GET),

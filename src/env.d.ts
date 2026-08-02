@@ -16,7 +16,7 @@ interface ElectronAPI {
   isMaximized: () => Promise<boolean>
 
   exportHTML: (html: string) => Promise<{ success: boolean; filePath?: string; error?: string; canceled?: boolean }>
-  exportPDF: () => Promise<{ success: boolean }>
+  exportPDF: (html: string, filePath?: string | null) => Promise<{ success: boolean; filePath?: string; error?: string; canceled?: boolean }>
 
   getTheme: () => Promise<{ theme: string }>
   setTheme: (theme: string) => Promise<{ success: boolean }>

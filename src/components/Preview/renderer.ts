@@ -4,9 +4,7 @@ import remarkGfm from 'remark-gfm'
 import remarkRehype from 'remark-rehype'
 import rehypeSlug from 'rehype-slug'
 import rehypeStringify from 'rehype-stringify'
-
-// KaTeX CSS URL - 懒加载的数学公式渲染使用
-export const KATEX_CSS_URL = 'https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.css'
+import { KATEX_CSS_LOCAL, KATEX_CSS_URL } from '../../constants/katex'
 
 /**
  * 创建 Unified 处理器
@@ -359,8 +357,9 @@ export async function renderMarkdown(markdown: string, filePath: string | null =
 
 /**
  * 将内容封装为完整 HTML 文档，包含样式
+ * @param katexCss 预览用本地 CSS；导出用 CDN URL（默认本地）
  */
-export function wrapHTML(html: string, theme: 'light' | 'dark', fontSize: number = 16): string {
+export function wrapHTML(html: string, theme: 'light' | 'dark', fontSize: number = 16, katexCss: string = KATEX_CSS_LOCAL): string {
   const isDark = theme === 'dark'
 
   const styles = `
@@ -459,7 +458,7 @@ export function wrapHTML(html: string, theme: 'light' | 'dark', fontSize: number
   return `<!DOCTYPE html>
 <html>
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<link rel="stylesheet" href="${KATEX_CSS_URL}">
+<link rel="stylesheet" href="${katexCss}">
 <style>${styles}</style>
 </head>
 <body>${html}</body>

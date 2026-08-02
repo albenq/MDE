@@ -1,6 +1,20 @@
 import { ipcMain, dialog, BrowserWindow } from 'electron'
-import { writeFile } from 'fs/promises'
+import { writeFile, mkdtemp, rm } from 'fs/promises'
+import { tmpdir } from 'os'
+import { join, basename, extname } from 'path'
 import { IPC_CHANNELS } from '../../shared/ipc-channels'
+
+/**
+ * 根据 md 文件路径生成默认 PDF 保存路径
+ * 规则: 与 md 文件同目录、同名（扩展名改为 .pdf）
+ * 例如: C:\docs\笔记.md → C:\docs\笔记.pdf
+ */
+function defaultPdfPath(filePath: string | null): string {
+  if (!filePath) return 'untitled.pdf'
+  const dir = filePath.slice(0, filePath.length - basename(filePath).length)
+  const name = basename(filePath, extname(filePath))
+  return join(dir, `${name}.pdf`)
+}
 
 export function registerExportIPC(): void {
   ipcMain.handle(IPC_CHANNELS.EXPORT_HTML, async (_event, html: string) => {
@@ -41,13 +55,71 @@ export function registerExportIPC(): void {
     }
   })
 
-  ipcMain.handle(IPC_CHANNELS.EXPORT_PDF, async () => {
-    const window = BrowserWindow.getFocusedWindow()
-    if (window) {
-      window.webContents.print({
-        printBackground: true
-      })
+  ipcMain.handle(IPC_CHANNELS.EXPORT_PDF, async (_event, html: string, filePath: string | null) => {
+    // 1. 弹出保存对话框，默认路径 = md 文件同目录同名 .pdf
+    const result = await dialog.showSaveDialog({
+      title: '导出为 PDF',
+      filters: [{ name: 'PDF', extensions: ['pdf'] }],
+      defaultPath: defaultPdfPath(filePath)
+    })
+
+    if (result.canceled || !result.filePath) {
+      return { success: false, canceled: true }
     }
-    return { success: true }
+
+    let tempDir: string | null = null
+    let printWindow: BrowserWindow | null = null
+    try {
+      // 2. 将 HTML 写入临时文件，用隐藏窗口加载（保证 mde-asset:// 本地图片可访问）
+      tempDir = await mkdtemp(join(tmpdir(), 'mde-pdf-'))
+      const htmlFile = join(tempDir, 'export.html')
+      await writeFile(htmlFile, html, 'utf-8')
+
+      printWindow = new BrowserWindow({
+        show: false,
+        webPreferences: {
+          sandbox: true,
+          contextIsolation: true,
+          nodeIntegration: false
+        }
+      })
+
+      await printWindow.loadFile(htmlFile)
+
+      // 3. 等待所有图片/资源加载完成
+      await new Promise<void>((resolve) => {
+        const check = (): void => {
+          printWindow?.webContents.executeJavaScript(
+            'document.readyState === "complete" && Array.from(document.images).every(i => i.complete)'
+          ).then((ready: unknown) => {
+            if (ready) {
+              resolve()
+            } else {
+              setTimeout(check, 100)
+            }
+          }).catch(() => resolve())
+        }
+        check()
+      })
+
+      // 4. 打印为 PDF（无边框、保留背景色）
+      const pdfData = await printWindow.webContents.printToPDF({
+        printBackground: true,
+        pageSize: 'A4',
+        margins: { marginType: 'default' }
+      })
+
+      // 5. 写入目标文件
+      await writeFile(result.filePath, pdfData)
+      return { success: true, filePath: result.filePath }
+    } catch (err) {
+      console.error('[ExportIPC] PDF 导出失败:', err)
+      return { success: false, error: String(err) }
+    } finally {
+      printWindow?.destroy()
+      if (tempDir) {
+        rm(tempDir, { recursive: true, force: true }).catch(() => {})
+      }
+    }
   })
 }

@@ -51,7 +51,7 @@ export function createMenu(): void {
           click: () => BrowserWindow.getFocusedWindow()?.webContents.send('menu:export-html')
         },
         {
-          label: '打印 PDF...',
+          label: '导出 PDF...',
           accelerator: 'CmdOrCtrl+P',
           click: () => BrowserWindow.getFocusedWindow()?.webContents.send('menu:export-pdf')
         }
