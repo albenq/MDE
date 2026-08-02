@@ -17,6 +17,7 @@ interface ElectronAPI {
 
   exportHTML: (html: string) => Promise<{ success: boolean; filePath?: string; error?: string; canceled?: boolean }>
   exportPDF: (html: string, filePath?: string | null) => Promise<{ success: boolean; filePath?: string; error?: string; canceled?: boolean }>
+  exportDocx: (html: string, filePath?: string | null) => Promise<{ success: boolean; filePath?: string; error?: string; canceled?: boolean }>
 
   getTheme: () => Promise<{ theme: string }>
   setTheme: (theme: string) => Promise<{ success: boolean }>

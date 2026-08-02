@@ -137,6 +137,12 @@ const App: React.FC<AppProps> = ({ onMounted }) => {
       action: () => handleExportPDF()
     },
     {
+      id: 'export-docx',
+      label: '导出 Word',
+      shortcut: '',
+      action: () => handleExportDocx()
+    },
+    {
       id: 'toggle-theme',
       label: '切换主题',
       shortcut: '',
@@ -168,6 +174,7 @@ const App: React.FC<AppProps> = ({ onMounted }) => {
       'menu:save-as': () => fileService.saveAs(),
       'menu:export-html': () => handleExportHTML(),
       'menu:export-pdf': () => handleExportPDF(),
+      'menu:export-docx': () => handleExportDocx(),
       'menu:toggle-bold': () => { /* already handled by keymap */ },
       'menu:toggle-italic': () => { /* already handled by keymap */ },
       'menu:insert-link': () => { /* already handled by keymap */ },
@@ -358,6 +365,14 @@ const App: React.FC<AppProps> = ({ onMounted }) => {
     await exportService.exportPDF(fullHtml, documentStore.filePath)
   }, [documentStore.content, documentStore.filePath, editorStore.theme, editorStore.fontSize])
 
+  // 导出 Word（默认保存路径 = md 文件同目录同名 .docx）
+  // 注意：只传渲染后的 body 内容（不含主题背景样式），保证 docx 页面始终为白色
+  const handleExportDocx = useCallback(async () => {
+    const content = documentStore.content
+    const result = await renderMarkdownLazy(content, documentStore.filePath)
+    await exportService.exportDocx(result.html, documentStore.filePath)
+  }, [documentStore.content, documentStore.filePath])
+
   // 切换目录显示
   const handleToggleToc = useCallback(() => {
     setShowToc((prev) => !prev)
@@ -380,6 +395,7 @@ const App: React.FC<AppProps> = ({ onMounted }) => {
         onToggleToc={handleToggleToc}
         onExportHTML={handleExportHTML}
         onExportPDF={handleExportPDF}
+        onExportDocx={handleExportDocx}
         onZoomIn={handleZoomIn}
         onZoomOut={handleZoomOut}
       />

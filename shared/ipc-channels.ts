@@ -22,6 +22,7 @@ export const IPC_CHANNELS = {
   // 导出
   EXPORT_HTML: 'export:html',
   EXPORT_PDF: 'export:pdf',
+  EXPORT_DOCX: 'export:docx',
   EXPORT_MARKDOWN: 'export:markdown',
 
   // 菜单事件

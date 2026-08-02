@@ -11,11 +11,12 @@ interface ToolBarProps {
   onToggleToc: () => void
   onExportHTML: () => void
   onExportPDF: () => void
+  onExportDocx: () => void
   onZoomIn: () => void
   onZoomOut: () => void
 }
 
-export const ToolBar: React.FC<ToolBarProps> = ({ onNewFile, onOpenFile, onSaveFile, onSaveAs, onSearch, onToggleToc, onExportHTML, onExportPDF, onZoomIn, onZoomOut }) => {
+export const ToolBar: React.FC<ToolBarProps> = ({ onNewFile, onOpenFile, onSaveFile, onSaveAs, onSearch, onToggleToc, onExportHTML, onExportPDF, onExportDocx, onZoomIn, onZoomOut }) => {
   const {
     viewMode,
     setViewMode,
@@ -194,14 +195,33 @@ export const ToolBar: React.FC<ToolBarProps> = ({ onNewFile, onOpenFile, onSaveF
           </svg>
         </button>
 
-        {/* 导出 PDF */}
+        {/* 导出 PDF - PDF 文件图标（红底白字） */}
         <button className="toolbar-btn" onClick={onExportPDF} title="导出 PDF">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-            <polyline points="14 2 14 8 20 8" />
-            <path d="M9 15h6" />
-            <path d="M9 11h6" />
-            <path d="M9 19h3" />
+          <svg width="16" height="18" viewBox="0 0 24 26" fill="none">
+            {/* 文件外形（圆角矩形，红色填充） */}
+            <path
+              d="M5 2.5 A2.5 2.5 0 0 1 7.5 0 L16.5 0 A2.5 2.5 0 0 1 19 2.5 L19 3 L20 3 A2 2 0 0 1 22 5 L22 23 A2 2 0 0 1 20 25 L4 25 A2 2 0 0 1 2 23 L2 5 A2 2 0 0 1 4 3 L5 3 Z"
+              fill="#E53935"
+            />
+            {/* 左上角折角（模拟文件页角） */}
+            <path d="M16.5 0 L19 3 L20 3 L19 3 L19 0 Z" fill="#C62828" opacity="0.6" />
+            {/* PDF 文字 */}
+            <text x="12" y="17" textAnchor="middle" fontSize="8" fontWeight="700" fill="#FFFFFF" fontFamily="Arial, sans-serif">PDF</text>
+          </svg>
+        </button>
+
+        {/* 导出 Word - Word 文件图标（蓝底白 W） */}
+        <button className="toolbar-btn" onClick={onExportDocx} title="导出 Word 文档">
+          <svg width="16" height="18" viewBox="0 0 24 26" fill="none">
+            {/* 文件外形（圆角矩形，Word 蓝色填充） */}
+            <path
+              d="M5 2.5 A2.5 2.5 0 0 1 7.5 0 L16.5 0 A2.5 2.5 0 0 1 19 2.5 L19 3 L20 3 A2 2 0 0 1 22 5 L22 23 A2 2 0 0 1 20 25 L4 25 A2 2 0 0 1 2 23 L2 5 A2 2 0 0 1 4 3 L5 3 Z"
+              fill="#2B579A"
+            />
+            {/* 左上角折角 */}
+            <path d="M16.5 0 L19 3 L20 3 L19 3 L19 0 Z" fill="#1E3E6E" opacity="0.6" />
+            {/* W 字母 */}
+            <text x="12" y="17" textAnchor="middle" fontSize="9" fontWeight="700" fill="#FFFFFF" fontFamily="Arial, sans-serif">W</text>
           </svg>
         </button>
 

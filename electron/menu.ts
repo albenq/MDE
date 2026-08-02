@@ -54,6 +54,10 @@ export function createMenu(): void {
           label: '导出 PDF...',
           accelerator: 'CmdOrCtrl+P',
           click: () => BrowserWindow.getFocusedWindow()?.webContents.send('menu:export-pdf')
+        },
+        {
+          label: '导出 Word...',
+          click: () => BrowserWindow.getFocusedWindow()?.webContents.send('menu:export-docx')
         }
       ]
     },
