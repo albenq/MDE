@@ -9,6 +9,7 @@ import { registerExportIPC } from './ipc/export'
 import { registerThemeIPC } from './ipc/theme'
 import { registerAutosaveIPC } from './ipc/autosave'
 import { registerConfigIPC } from './ipc/config'
+import { registerAppIPC } from './ipc/app'
 import { createMenu } from './menu'
 import { setPendingOpenFilePath } from './ipc/file'
 import './ipc/index'
@@ -208,6 +209,7 @@ if (!gotTheLock) {
     registerThemeIPC()
     registerAutosaveIPC()
     registerConfigIPC()
+    registerAppIPC()
     createMenu()
 
     createWindow()

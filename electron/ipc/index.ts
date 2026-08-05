@@ -7,5 +7,6 @@ export {}
 import './file'
 import './window'
 import './export'
+import './app'
 
 console.log('[MDE] IPC modules loaded')

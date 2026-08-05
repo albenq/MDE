@@ -35,6 +35,11 @@ const electronAPI = {
   loadConfig: () => ipcRenderer.invoke(IPC_CHANNELS.CONFIG_LOAD),
   saveConfig: (config: Record<string, unknown>) => ipcRenderer.invoke(IPC_CHANNELS.CONFIG_SAVE, config),
 
+  // 应用信息
+  getAppVersion: () => ipcRenderer.invoke(IPC_CHANNELS.APP_GET_VERSION),
+  openExternal: (url: string) => ipcRenderer.invoke(IPC_CHANNELS.APP_OPEN_EXTERNAL, url),
+  checkForUpdates: () => ipcRenderer.invoke(IPC_CHANNELS.APP_CHECK_UPDATE),
+
   // 菜单事件监听
   onMenuEvent: (channel: string, callback: (...args: unknown[]) => void) => {
     const validChannels = Object.values(IPC_CHANNELS).filter(c => c.startsWith('menu:'))
