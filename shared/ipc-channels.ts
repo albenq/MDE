@@ -54,5 +54,10 @@ export const IPC_CHANNELS = {
 
   // 配置持久化
   CONFIG_LOAD: 'config:load',
-  CONFIG_SAVE: 'config:save'
+  CONFIG_SAVE: 'config:save',
+
+  // 应用信息
+  APP_GET_VERSION: 'app:get-version',
+  APP_OPEN_EXTERNAL: 'app:open-external',
+  APP_CHECK_UPDATE: 'app:check-update'
 } as const
