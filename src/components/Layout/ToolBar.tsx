@@ -8,7 +8,6 @@ interface ToolBarProps {
   onSaveFile: () => void
   onSaveAs: () => void
   onSearch: () => void
-  onToggleToc: () => void
   onExportHTML: () => void
   onExportPDF: () => void
   onExportDocx: () => void
@@ -16,13 +15,14 @@ interface ToolBarProps {
   onZoomOut: () => void
 }
 
-export const ToolBar: React.FC<ToolBarProps> = ({ onNewFile, onOpenFile, onSaveFile, onSaveAs, onSearch, onToggleToc, onExportHTML, onExportPDF, onExportDocx, onZoomIn, onZoomOut }) => {
+export const ToolBar: React.FC<ToolBarProps> = ({ onNewFile, onOpenFile, onSaveFile, onSaveAs, onSearch, onExportHTML, onExportPDF, onExportDocx, onZoomIn, onZoomOut }) => {
   const {
     viewMode,
     setViewMode,
     theme,
     setTheme,
     showToc,
+    toggleToc,
     autosave,
     setAutosave,
     wordWrap,
@@ -146,7 +146,7 @@ export const ToolBar: React.FC<ToolBarProps> = ({ onNewFile, onOpenFile, onSaveF
         </button>
 
         {/* 目录 */}
-        <button className={`toolbar-btn ${showToc ? 'active' : ''}`} onClick={onToggleToc} title="目录">
+        <button className={`toolbar-btn ${showToc ? 'active' : ''}`} onClick={toggleToc} title="目录">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <line x1="8" y1="6" x2="21" y2="6" />
             <line x1="8" y1="12" x2="21" y2="12" />

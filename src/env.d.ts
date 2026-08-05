@@ -29,6 +29,18 @@ interface ElectronAPI {
   loadConfig: () => Promise<Record<string, unknown> | null>
   saveConfig: (config: Record<string, unknown>) => Promise<{ success: boolean; error?: string }>
 
+  // 应用信息 & 外部链接
+  getAppVersion: () => Promise<string>
+  openExternal: (url: string) => Promise<void>
+
+  // 检查更新
+  checkForUpdates: () => Promise<{
+    hasUpdate: boolean
+    remoteDate?: string
+    localDate?: string
+    error?: string
+  }>
+
   onMenuEvent: (channel: string, callback: (...args: unknown[]) => void) => void
   removeMenuListener: (channel: string) => void
   onFileChanged: (callback: (content: string, filePath: string) => void) => void
