@@ -10,12 +10,10 @@ import { CommandPalette } from './components/common/CommandPalette'
 import { useDocumentStore } from './store/document'
 import { useEditorStore } from './store/editor'
 import { fileService } from './services/file-service'
-import { exportService } from './services/export-service'
+import { exportCurrentHTML, exportCurrentPDF, exportCurrentDocx } from './services/export-helper'
 import { applyLightTheme } from './themes/light'
 import { applyDarkTheme } from './themes/dark'
-import { renderMarkdownLazy, wrapHTMLLazy } from './services/render-loader'
 import type { TocItem } from './components/Preview/renderer'
-import { KATEX_CSS_URL } from './constants/katex'
 
 interface AppProps {
   onMounted?: () => void
@@ -77,7 +75,6 @@ const App: React.FC<AppProps> = ({ onMounted }) => {
   const [showSearch, setShowSearch] = useState(false)
   const [showCommandPalette, setShowCommandPalette] = useState(false)
   const [toc, setToc] = useState<TocItem[]>([])
-  const [showToc, setShowToc] = useState(false)
   const [searchMatchCount, setSearchMatchCount] = useState(0)
 
   // 命令列表
@@ -350,40 +347,20 @@ const App: React.FC<AppProps> = ({ onMounted }) => {
   }, [])
 
   // 导出 HTML
-  const handleExportHTML = useCallback(async () => {
-    const content = documentStore.content
-    const result = await renderMarkdownLazy(content, documentStore.filePath)
-    const fullHtml = await wrapHTMLLazy(result.html, editorStore.theme, editorStore.fontSize, KATEX_CSS_URL)
-    await exportService.exportHTML(fullHtml)
-  }, [documentStore.content, documentStore.filePath, editorStore.theme, editorStore.fontSize])
+  const handleExportHTML = useCallback(() => exportCurrentHTML(), [])
 
   // 导出 PDF（默认保存路径 = md 文件同目录同名 .pdf）
-  const handleExportPDF = useCallback(async () => {
-    const content = documentStore.content
-    const result = await renderMarkdownLazy(content, documentStore.filePath)
-    const fullHtml = await wrapHTMLLazy(result.html, editorStore.theme, editorStore.fontSize, KATEX_CSS_URL)
-    await exportService.exportPDF(fullHtml, documentStore.filePath)
-  }, [documentStore.content, documentStore.filePath, editorStore.theme, editorStore.fontSize])
+  const handleExportPDF = useCallback(() => exportCurrentPDF(), [])
 
   // 导出 Word（默认保存路径 = md 文件同目录同名 .docx）
-  // 注意：只传渲染后的 body 内容（不含主题背景样式），保证 docx 页面始终为白色
-  const handleExportDocx = useCallback(async () => {
-    const content = documentStore.content
-    const result = await renderMarkdownLazy(content, documentStore.filePath)
-    await exportService.exportDocx(result.html, documentStore.filePath)
-  }, [documentStore.content, documentStore.filePath])
-
-  // 切换目录显示
-  const handleToggleToc = useCallback(() => {
-    setShowToc((prev) => !prev)
-  }, [])
+  const handleExportDocx = useCallback(() => exportCurrentDocx(), [])
 
   const viewMode = editorStore.viewMode
 
   return (
     <div className="app">
       {/* 标题栏 */}
-      <TitleBar onToggleSidebar={() => editorStore.toggleSidebar()} onClose={handleClose} />
+      <TitleBar onToggleSidebar={() => editorStore.toggleSidebar()} onSearch={() => setShowSearch(true)} onClose={handleClose} />
 
       {/* 工具栏 */}
       <ToolBar
@@ -392,7 +369,6 @@ const App: React.FC<AppProps> = ({ onMounted }) => {
         onSaveFile={() => fileService.save()}
         onSaveAs={handleSaveAs}
         onSearch={() => setShowSearch(true)}
-        onToggleToc={handleToggleToc}
         onExportHTML={handleExportHTML}
         onExportPDF={handleExportPDF}
         onExportDocx={handleExportDocx}
@@ -403,7 +379,7 @@ const App: React.FC<AppProps> = ({ onMounted }) => {
       {/* 主体内容区 */}
       <div className="app-body">
         {/* 侧边栏 (目录) */}
-        {editorStore.showSidebar && showToc && toc.length > 0 && (
+        {editorStore.showSidebar && editorStore.showToc && toc.length > 0 && (
           <div className="sidebar">
             <div className="sidebar-header">目录</div>
             <div className="sidebar-toc">
