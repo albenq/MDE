@@ -8,9 +8,10 @@ import { registerWindowIPC } from './ipc/window'
 import { registerExportIPC } from './ipc/export'
 import { registerThemeIPC } from './ipc/theme'
 import { registerAutosaveIPC } from './ipc/autosave'
-import { registerConfigIPC } from './ipc/config'
+import { registerConfigIPC, readConfigSync } from './ipc/config'
 import { registerAppIPC } from './ipc/app'
 import { createMenu } from './menu'
+import { setMainLanguage, Language } from './i18n'
 import { setPendingOpenFilePath } from './ipc/file'
 import './ipc/index'
 
@@ -210,6 +211,12 @@ if (!gotTheLock) {
     registerAutosaveIPC()
     registerConfigIPC()
     registerAppIPC()
+
+    // 启动时应用已保存的语言（在创建原生菜单之前）
+    const config = readConfigSync()
+    if (config?.language === 'zh' || config?.language === 'en' || config?.language === 'ja') {
+      setMainLanguage(config.language as Language)
+    }
     createMenu()
 
     createWindow()

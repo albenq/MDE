@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react'
+import { useT } from '../../i18n'
 
 export interface DialogProps {
   open: boolean
@@ -8,6 +9,8 @@ export interface DialogProps {
 }
 
 export const Dialog: React.FC<DialogProps> = ({ open, onClose, title, children }) => {
+  const t = useT()
+
   useEffect(() => {
     if (!open) return
 
@@ -29,7 +32,7 @@ export const Dialog: React.FC<DialogProps> = ({ open, onClose, title, children }
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <h3 className="modal-title">{title}</h3>
-          <button className="modal-close" onClick={onClose} aria-label="关闭">
+          <button className="modal-close" onClick={onClose} aria-label={t('dialog.close')}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <line x1="18" y1="6" x2="6" y2="18" />
               <line x1="6" y1="6" x2="18" y2="18" />

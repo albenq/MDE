@@ -1,6 +1,7 @@
 import React, { useCallback } from 'react'
 import { useEditorStore, ViewMode } from '../../store/editor'
 import { useDocumentStore } from '../../store/document'
+import { useT } from '../../i18n'
 
 interface ToolBarProps {
   onNewFile: () => void
@@ -31,6 +32,8 @@ export const ToolBar: React.FC<ToolBarProps> = ({ onNewFile, onOpenFile, onSaveF
 
   const { isDirty } = useDocumentStore()
 
+  const t = useT()
+
   const handleViewModeChange = useCallback((mode: ViewMode) => {
     setViewMode(mode)
   }, [setViewMode])
@@ -47,7 +50,7 @@ export const ToolBar: React.FC<ToolBarProps> = ({ onNewFile, onOpenFile, onSaveF
     <div className="toolbar">
       <div className="toolbar-group">
         {/* 文件操作 */}
-        <button className="toolbar-btn" onClick={onNewFile} title="新建文件 (Ctrl+N)">
+        <button className="toolbar-btn" onClick={onNewFile} title={t('toolbar.newFile')}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
             <polyline points="14 2 14 8 20 8" />
@@ -55,19 +58,19 @@ export const ToolBar: React.FC<ToolBarProps> = ({ onNewFile, onOpenFile, onSaveF
             <line x1="9" y1="15" x2="15" y2="15" />
           </svg>
         </button>
-        <button className="toolbar-btn" onClick={onOpenFile} title="打开文件 (Ctrl+O)">
+        <button className="toolbar-btn" onClick={onOpenFile} title={t('toolbar.openFile')}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
           </svg>
         </button>
-        <button className="toolbar-btn" onClick={onSaveFile} title="保存文件 (Ctrl+S)">
+        <button className="toolbar-btn" onClick={onSaveFile} title={t('toolbar.saveFile')}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
             <polyline points="17 21 17 13 7 13 7 21" />
             <polyline points="7 3 7 8 15 8" />
           </svg>
         </button>
-        <button className="toolbar-btn" onClick={onSaveAs} title="另存为... (Ctrl+Shift+S)">
+        <button className="toolbar-btn" onClick={onSaveAs} title={t('toolbar.saveAs')}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
             <polyline points="7 3 7 8 15 8" />
@@ -83,7 +86,7 @@ export const ToolBar: React.FC<ToolBarProps> = ({ onNewFile, onOpenFile, onSaveF
           <button
             className={`toolbar-btn ${viewMode === 'edit' ? 'active' : ''}`}
             onClick={() => handleViewModeChange('edit')}
-            title="编辑模式"
+            title={t('toolbar.editMode')}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
@@ -93,7 +96,7 @@ export const ToolBar: React.FC<ToolBarProps> = ({ onNewFile, onOpenFile, onSaveF
           <button
             className={`toolbar-btn ${viewMode === 'split' ? 'active' : ''}`}
             onClick={() => handleViewModeChange('split')}
-            title="分屏模式"
+            title={t('toolbar.splitMode')}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <rect x="3" y="3" width="18" height="18" rx="2" />
@@ -103,7 +106,7 @@ export const ToolBar: React.FC<ToolBarProps> = ({ onNewFile, onOpenFile, onSaveF
           <button
             className={`toolbar-btn ${viewMode === 'preview' ? 'active' : ''}`}
             onClick={() => handleViewModeChange('preview')}
-            title="预览模式"
+            title={t('toolbar.previewMode')}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
@@ -115,7 +118,7 @@ export const ToolBar: React.FC<ToolBarProps> = ({ onNewFile, onOpenFile, onSaveF
         <div className="toolbar-divider" />
 
         {/* 主题切换 */}
-        <button className="toolbar-btn" onClick={handleThemeToggle} title={theme === 'light' ? '切换暗色主题' : '切换亮色主题'}>
+        <button className="toolbar-btn" onClick={handleThemeToggle} title={theme === 'light' ? t('toolbar.toggleDark') : t('toolbar.toggleLight')}>
           {theme === 'light' ? (
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
@@ -138,7 +141,7 @@ export const ToolBar: React.FC<ToolBarProps> = ({ onNewFile, onOpenFile, onSaveF
         <div className="toolbar-divider" />
 
         {/* 搜索 */}
-        <button className="toolbar-btn" onClick={onSearch} title="搜索/替换 (Ctrl+F)">
+        <button className="toolbar-btn" onClick={onSearch} title={t('toolbar.searchReplace')}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <circle cx="11" cy="11" r="8" />
             <line x1="21" y1="21" x2="16.65" y2="16.65" />
@@ -146,7 +149,7 @@ export const ToolBar: React.FC<ToolBarProps> = ({ onNewFile, onOpenFile, onSaveF
         </button>
 
         {/* 目录 */}
-        <button className={`toolbar-btn ${showToc ? 'active' : ''}`} onClick={toggleToc} title="目录">
+        <button className={`toolbar-btn ${showToc ? 'active' : ''}`} onClick={toggleToc} title={t('toolbar.toc')}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <line x1="8" y1="6" x2="21" y2="6" />
             <line x1="8" y1="12" x2="21" y2="12" />
@@ -163,7 +166,7 @@ export const ToolBar: React.FC<ToolBarProps> = ({ onNewFile, onOpenFile, onSaveF
         <button
           className={`toolbar-btn ${autosave ? 'active' : ''}`}
           onClick={() => setAutosave(!autosave)}
-          title={autosave ? '自动保存已开启' : '自动保存已关闭'}
+          title={autosave ? t('toolbar.autosaveOn') : t('toolbar.autosaveOff')}
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
@@ -176,7 +179,7 @@ export const ToolBar: React.FC<ToolBarProps> = ({ onNewFile, onOpenFile, onSaveF
         <button
           className={`toolbar-btn ${wordWrap ? 'active' : ''}`}
           onClick={() => setWordWrap(!wordWrap)}
-          title={wordWrap ? '自动换行：开启' : '自动换行：关闭'}
+          title={wordWrap ? t('toolbar.wrapOn') : t('toolbar.wrapOff')}
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M4 7h16" />
@@ -187,7 +190,7 @@ export const ToolBar: React.FC<ToolBarProps> = ({ onNewFile, onOpenFile, onSaveF
         </button>
 
         {/* 导出 HTML */}
-        <button className="toolbar-btn" onClick={onExportHTML} title="导出 HTML">
+        <button className="toolbar-btn" onClick={onExportHTML} title={t('toolbar.exportHtml')}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
             <polyline points="7 10 12 15 17 10" />
@@ -196,7 +199,7 @@ export const ToolBar: React.FC<ToolBarProps> = ({ onNewFile, onOpenFile, onSaveF
         </button>
 
         {/* 导出 PDF - PDF 文件图标（红底白字） */}
-        <button className="toolbar-btn" onClick={onExportPDF} title="导出 PDF">
+        <button className="toolbar-btn" onClick={onExportPDF} title={t('toolbar.exportPdf')}>
           <svg width="16" height="18" viewBox="0 0 24 26" fill="none">
             {/* 文件外形（圆角矩形，红色填充） */}
             <path
@@ -211,7 +214,7 @@ export const ToolBar: React.FC<ToolBarProps> = ({ onNewFile, onOpenFile, onSaveF
         </button>
 
         {/* 导出 Word - Word 文件图标（蓝底白 W） */}
-        <button className="toolbar-btn" onClick={onExportDocx} title="导出 Word 文档">
+        <button className="toolbar-btn" onClick={onExportDocx} title={t('toolbar.exportWord')}>
           <svg width="16" height="18" viewBox="0 0 24 26" fill="none">
             {/* 文件外形（圆角矩形，Word 蓝色填充） */}
             <path
@@ -228,16 +231,16 @@ export const ToolBar: React.FC<ToolBarProps> = ({ onNewFile, onOpenFile, onSaveF
         <div className="toolbar-divider" />
 
         {/* 字体缩放 */}
-        <button className="toolbar-btn" onClick={onZoomOut} title="缩小字体">
+        <button className="toolbar-btn" onClick={onZoomOut} title={t('toolbar.zoomOut')}>
           <span style={{ fontSize: 14, fontWeight: 700, lineHeight: '16px' }}>A−</span>
         </button>
-        <button className="toolbar-btn" onClick={onZoomIn} title="放大字体">
+        <button className="toolbar-btn" onClick={onZoomIn} title={t('toolbar.zoomIn')}>
           <span style={{ fontSize: 16, fontWeight: 700, lineHeight: '16px' }}>A+</span>
         </button>
       </div>
 
       <div className="toolbar-status">
-        {isDirty && <span className="toolbar-unsaved">● 未保存</span>}
+        {isDirty && <span className="toolbar-unsaved">{t('toolbar.unsaved')}</span>}
       </div>
     </div>
   )

@@ -9,18 +9,22 @@ function getConfigPath(): string {
   return join(app.getPath('userData'), CONFIG_FILE)
 }
 
+/** 同步读取配置文件（启动阶段使用，读取失败返回 null） */
+export function readConfigSync(): Record<string, unknown> | null {
+  const configPath = getConfigPath()
+  try {
+    if (existsSync(configPath)) {
+      return JSON.parse(readFileSync(configPath, 'utf-8'))
+    }
+  } catch (err) {
+    console.error('[Config] Load error:', err)
+  }
+  return null
+}
+
 export function registerConfigIPC(): void {
   ipcMain.handle(IPC_CHANNELS.CONFIG_LOAD, () => {
-    const configPath = getConfigPath()
-    try {
-      if (existsSync(configPath)) {
-        const data = readFileSync(configPath, 'utf-8')
-        return JSON.parse(data)
-      }
-    } catch (err) {
-      console.error('[Config] Load error:', err)
-    }
-    return null
+    return readConfigSync()
   })
 
   ipcMain.handle(IPC_CHANNELS.CONFIG_SAVE, (_event, config: Record<string, unknown>) => {

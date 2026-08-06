@@ -33,9 +33,15 @@ interface ElectronAPI {
   getAppVersion: () => Promise<string>
   openExternal: (url: string) => Promise<void>
 
+  // 语言切换（同步主进程原生菜单）
+  setLanguage: (lang: string) => Promise<{ success: boolean }>
+
   // 检查更新
   checkForUpdates: () => Promise<{
     hasUpdate: boolean
+    hasVersionUpdate?: boolean
+    localVersion?: string
+    remoteVersion?: string
     remoteDate?: string
     localDate?: string
     error?: string

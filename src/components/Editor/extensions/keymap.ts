@@ -2,6 +2,7 @@ import { keymap } from '@codemirror/view'
 import { KeyBinding } from '@codemirror/view'
 import { EditorState, EditorSelection, Transaction } from '@codemirror/state'
 import { EditorView } from '@codemirror/view'
+import { t } from '../../../i18n'
 
 /**
  * 自定义快捷键
@@ -78,8 +79,8 @@ function insertLink(view: EditorView): boolean {
 
   dispatch(
     state.update({
-      changes: { from: selection.from, to: selection.to, insert: `[${text || '链接文本'}](url)` },
-      selection: { anchor: selection.from + 1, head: selection.from + 1 + (text || '链接文本').length }
+      changes: { from: selection.from, to: selection.to, insert: `[${text || t('editor.linkText')}](url)` },
+      selection: { anchor: selection.from + 1, head: selection.from + 1 + (text || t('editor.linkText')).length }
     })
   )
   return true
@@ -93,8 +94,8 @@ function insertImage(view: EditorView): boolean {
 
   dispatch(
     state.update({
-      changes: { from: selection.from, to: selection.to, insert: `![${text || '图片描述'}](url)` },
-      selection: { anchor: selection.from + 2, head: selection.from + 2 + (text || '图片描述').length }
+      changes: { from: selection.from, to: selection.to, insert: `![${text || t('editor.imageDesc')}](url)` },
+      selection: { anchor: selection.from + 2, head: selection.from + 2 + (text || t('editor.imageDesc')).length }
     })
   )
   return true

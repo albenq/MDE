@@ -2,6 +2,7 @@ import { ipcMain, dialog } from 'electron'
 import { readFile, writeFile } from 'fs/promises'
 import { existsSync } from 'fs'
 import { IPC_CHANNELS } from '../../shared/ipc-channels'
+import { mt } from '../i18n'
 
 // 当前打开的文件状态
 let currentFilePath: string | null = null
@@ -19,7 +20,7 @@ export function registerFileIPC(): void {
       properties: ['openFile'],
       filters: [
         { name: 'Markdown', extensions: ['md', 'markdown', 'mdown', 'mdx'] },
-        { name: '所有文件', extensions: ['*'] }
+        { name: mt('native.allFiles'), extensions: ['*'] }
       ]
     })
 
@@ -96,7 +97,7 @@ async function saveAs(content: string) {
   const result = await dialog.showSaveDialog({
     filters: [
       { name: 'Markdown', extensions: ['md'] },
-      { name: '所有文件', extensions: ['*'] }
+      { name: mt('native.allFiles'), extensions: ['*'] }
     ],
     defaultPath: currentFilePath || 'untitled.md'
   })

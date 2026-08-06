@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react'
+import { useT } from '../../i18n'
 
 interface SearchOptions {
   query: string
@@ -44,6 +45,8 @@ export const SearchReplace: React.FC<SearchReplaceProps> = ({
   const [caseSensitive, setCaseSensitive] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const replaceInputRef = useRef<HTMLInputElement>(null)
+
+  const t = useT()
 
   useEffect(() => {
     inputRef.current?.focus()
@@ -140,22 +143,22 @@ export const SearchReplace: React.FC<SearchReplaceProps> = ({
             ref={inputRef}
             type="text"
             className="search-replace-input"
-            placeholder={useRegex ? '正则搜索...' : '搜索...'}
+            placeholder={useRegex ? t('search.regexPlaceholder') : t('search.placeholder')}
             value={query}
             onChange={handleSearchChange}
             onKeyDown={handleKeyDown}
           />
           {query && !regexInvalid && matchCount > 0 && (
-            <span className="search-replace-count">{matchCount} 个匹配</span>
+            <span className="search-replace-count">{t('search.matchCount', { count: matchCount })}</span>
           )}
           {query && !regexInvalid && matchCount === 0 && (
             <span className="search-replace-count" style={{ color: 'var(--status-warn)' }}>
-              无匹配
+              {t('search.noMatch')}
             </span>
           )}
           {regexInvalid && (
             <span className="search-replace-count" style={{ color: 'var(--status-error)' }}>
-              无效正则
+              {t('search.invalidRegex')}
             </span>
           )}
         </div>
@@ -163,7 +166,7 @@ export const SearchReplace: React.FC<SearchReplaceProps> = ({
         <button
           className="search-replace-toggle"
           onClick={onSearchPrev}
-          title="上一个匹配 (Shift+Enter)"
+          title={t('search.prevMatch')}
           disabled={!query || matchCount === 0}
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -173,7 +176,7 @@ export const SearchReplace: React.FC<SearchReplaceProps> = ({
         <button
           className="search-replace-toggle"
           onClick={onSearchNext}
-          title="下一个匹配 (Enter)"
+          title={t('search.nextMatch')}
           disabled={!query || matchCount === 0}
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -184,7 +187,7 @@ export const SearchReplace: React.FC<SearchReplaceProps> = ({
         <button
           className={`search-replace-toggle ${useRegex ? 'active' : ''}`}
           onClick={handleRegexToggle}
-          title="使用正则表达式 (.*)"
+          title={t('search.useRegex')}
           style={{ fontWeight: useRegex ? 700 : 400 }}
         >
           <code>.*</code>
@@ -193,7 +196,7 @@ export const SearchReplace: React.FC<SearchReplaceProps> = ({
         <button
           className={`search-replace-toggle ${caseSensitive ? 'active' : ''}`}
           onClick={handleCaseToggle}
-          title="区分大小写 (Aa)"
+          title={t('search.caseSensitive')}
           style={{ fontWeight: caseSensitive ? 700 : 400 }}
         >
           Aa
@@ -206,7 +209,7 @@ export const SearchReplace: React.FC<SearchReplaceProps> = ({
               return !prev
             })
           }}
-          title="替换 (Tab)"
+          title={t('search.replaceToggle')}
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <polyline points="16 3 21 3 21 8" />
@@ -216,7 +219,7 @@ export const SearchReplace: React.FC<SearchReplaceProps> = ({
             <line x1="4" y1="4" x2="9" y2="9" />
           </svg>
         </button>
-        <button className="search-replace-close" onClick={onClose} title="关闭 (Esc)">
+        <button className="search-replace-close" onClick={onClose} title={t('search.close')}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <line x1="18" y1="6" x2="6" y2="18" />
             <line x1="6" y1="6" x2="18" y2="18" />
@@ -238,7 +241,7 @@ export const SearchReplace: React.FC<SearchReplaceProps> = ({
               ref={replaceInputRef}
               type="text"
               className="search-replace-input"
-              placeholder={useRegex ? '替换为... (支持 $1, $2 反向引用)' : '替换为...'}
+              placeholder={useRegex ? t('search.regexReplacePlaceholder') : t('search.replacePlaceholder')}
               value={replaceText}
               onChange={(e) => setReplaceText(e.target.value)}
               onKeyDown={(e) => {
@@ -247,11 +250,11 @@ export const SearchReplace: React.FC<SearchReplaceProps> = ({
               }}
             />
           </div>
-          <button className="search-replace-action-btn" onClick={handleReplace} title="替换">
-            替换
+          <button className="search-replace-action-btn" onClick={handleReplace} title={t('search.replace')}>
+            {t('search.replace')}
           </button>
-          <button className="search-replace-action-btn" onClick={handleReplaceAll} title="全部替换">
-            全部
+          <button className="search-replace-action-btn" onClick={handleReplaceAll} title={t('search.replaceAll')}>
+            {t('search.replaceAllShort')}
           </button>
         </div>
       )}

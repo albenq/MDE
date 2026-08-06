@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react'
+import { useT } from '../../i18n'
 
 interface Command {
   id: string
@@ -18,6 +19,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
   const [query, setQuery] = useState('')
   const [selectedIndex, setSelectedIndex] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
+
+  const t = useT()
 
   const filteredCommands = commands.filter(
     (cmd) =>
@@ -69,7 +72,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
             ref={inputRef}
             type="text"
             className="command-palette-input"
-            placeholder="输入命令..."
+            placeholder={t('command.placeholder')}
             value={query}
             onChange={(e) => {
               setQuery(e.target.value)
@@ -80,7 +83,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
         </div>
         <div className="command-palette-list">
           {filteredCommands.length === 0 ? (
-            <div className="command-palette-empty">未找到命令</div>
+            <div className="command-palette-empty">{t('command.noResults')}</div>
           ) : (
             filteredCommands.map((cmd, index) => (
               <div

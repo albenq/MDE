@@ -39,6 +39,7 @@ const electronAPI = {
   getAppVersion: () => ipcRenderer.invoke(IPC_CHANNELS.APP_GET_VERSION),
   openExternal: (url: string) => ipcRenderer.invoke(IPC_CHANNELS.APP_OPEN_EXTERNAL, url),
   checkForUpdates: () => ipcRenderer.invoke(IPC_CHANNELS.APP_CHECK_UPDATE),
+  setLanguage: (lang: string) => ipcRenderer.invoke(IPC_CHANNELS.APP_SET_LANGUAGE, lang),
 
   // 菜单事件监听
   onMenuEvent: (channel: string, callback: (...args: unknown[]) => void) => {

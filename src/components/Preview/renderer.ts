@@ -5,6 +5,7 @@ import remarkRehype from 'remark-rehype'
 import rehypeSlug from 'rehype-slug'
 import rehypeStringify from 'rehype-stringify'
 import { KATEX_CSS_LOCAL, KATEX_CSS_URL } from '../../constants/katex'
+import { t } from '../../i18n'
 
 /**
  * 创建 Unified 处理器
@@ -253,7 +254,7 @@ async function getProcessorLevel(): Promise<number> {
     }
   }
 
-  throw new Error('无法创建任何 Markdown 处理器')
+  throw new Error(t('preview.noProcessor'))
 }
 
 /**
@@ -346,7 +347,7 @@ export async function renderMarkdown(markdown: string, filePath: string | null =
       .replace(/\n/g, '<br>')
 
     return {
-      html: `<div class="render-error"><p>渲染错误：${String(err)}</p><pre>${fallbackHtml}</pre></div>`,
+      html: `<div class="render-error"><p>${t('preview.renderError', { error: String(err) })}</p><pre>${fallbackHtml}</pre></div>`,
       toc: [],
       wordCount: 0,
       charCount: markdown.length,

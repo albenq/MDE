@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { t } from '../i18n'
 
 // Yjs 协作功能将在 P2 阶段实现
 // import * as Y from 'yjs'
@@ -28,7 +29,7 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
   content: '',
   filePath: null,
   isDirty: false,
-  title: '无标题',
+  title: t('common.untitled'),
   isLoading: false,
 
   setContent: (content: string) => {
@@ -53,7 +54,7 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
       content: '',
       filePath: null,
       isDirty: false,
-      title: '无标题'
+      title: t('common.untitled')
     })
   },
 
@@ -63,7 +64,7 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
       return match[1].trim()
     }
     const firstLine = content.split('\n')[0]?.trim()
-    return firstLine || '无标题'
+    return firstLine || t('common.untitled')
   }
 }))
 

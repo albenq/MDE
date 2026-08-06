@@ -2,6 +2,8 @@
  * AI 写作助手服务
  * 支持 OpenAI / Anthropic / Ollama 等 Provider
  */
+import { t, useI18nStore } from '../i18n'
+
 export type AIProviderType = 'openai' | 'anthropic' | 'ollama'
 
 export interface AIProviderConfig {
@@ -105,11 +107,17 @@ export const aiService = {
    * AI 改写
    */
   async rewrite(request: AIRewriteRequest): Promise<string> {
+    // 翻译目标语言默认跟随界面语言
+    const targetLang = useI18nStore.getState().language
     const instructions: Record<string, string> = {
-      rewrite: '请改写以下文本，保持原意但改变表达方式：',
-      summarize: '请总结以下文本的核心内容：',
-      polish: '请润色以下文本，使其更加流畅和专业：',
-      translate: `请将以下文本翻译成${request.language || '中文'}：`
+      rewrite: t('ai.rewrite'),
+      summarize: t('ai.summarize'),
+      polish: t('ai.polish'),
+      translate: t('ai.translate', {
+        language:
+          request.language ||
+          (targetLang === 'zh' ? t('common.chinese') : targetLang === 'ja' ? t('common.japanese') : t('common.english'))
+      })
     }
 
     const instruction = instructions[request.instruction] || instructions.rewrite

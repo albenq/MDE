@@ -59,5 +59,6 @@ export const IPC_CHANNELS = {
   // 应用信息
   APP_GET_VERSION: 'app:get-version',
   APP_OPEN_EXTERNAL: 'app:open-external',
-  APP_CHECK_UPDATE: 'app:check-update'
+  APP_CHECK_UPDATE: 'app:check-update',
+  APP_SET_LANGUAGE: 'app:set-language'
 } as const

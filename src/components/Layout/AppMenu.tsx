@@ -8,6 +8,7 @@ import {
 } from '../../services/export-helper'
 import { Dialog } from '../common/Dialog'
 import { APP_VERSION, GITHUB_URL, RELEASE_URL } from '../../constants/app'
+import { useT, LANGUAGES, useI18nStore } from '../../i18n'
 
 export interface AppMenuProps {
   onSearch: () => void
@@ -15,6 +16,9 @@ export interface AppMenuProps {
 
 interface UpdateCheckResult {
   hasUpdate: boolean
+  hasVersionUpdate?: boolean
+  localVersion?: string
+  remoteVersion?: string
   remoteDate?: string
   localDate?: string
   error?: string
@@ -35,6 +39,10 @@ export const AppMenu: React.FC<AppMenuProps> = ({ onSearch }) => {
   const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(null)
   const [appVersion, setAppVersion] = useState<string>(APP_VERSION)
   const containerRef = useRef<HTMLDivElement>(null)
+
+  const t = useT()
+  const language = useI18nStore((s) => s.language)
+  const setLanguage = useI18nStore((s) => s.setLanguage)
 
   const {
     viewMode,
@@ -118,7 +126,7 @@ export const AppMenu: React.FC<AppMenuProps> = ({ onSearch }) => {
 
     try {
       if (!window.electronAPI?.checkForUpdates) {
-        setUpdateResult({ hasUpdate: false, error: '检查更新功能不可用' })
+        setUpdateResult({ hasUpdate: false, error: t('menu.updateUnavailable') })
         return
       }
       const result = await window.electronAPI.checkForUpdates()
@@ -139,32 +147,38 @@ export const AppMenu: React.FC<AppMenuProps> = ({ onSearch }) => {
   }, [])
 
   const menuItems: (MenuItemConfig | { divider: true })[] = [
-    { label: '新建文件', shortcut: 'Ctrl+N', action: () => fileService.newDocument() },
-    { label: '打开文件', shortcut: 'Ctrl+O', action: () => fileService.open() },
-    { label: '保存', shortcut: 'Ctrl+S', action: () => fileService.save() },
-    { label: '另存为', shortcut: 'Ctrl+Shift+S', action: () => fileService.saveAs() },
+    { label: t('menu.newFile'), shortcut: 'Ctrl+N', action: () => fileService.newDocument() },
+    { label: t('menu.openFile'), shortcut: 'Ctrl+O', action: () => fileService.open() },
+    { label: t('menu.save'), shortcut: 'Ctrl+S', action: () => fileService.save() },
+    { label: t('menu.saveAs'), shortcut: 'Ctrl+Shift+S', action: () => fileService.saveAs() },
     { divider: true },
-    { label: '编辑模式', active: viewMode === 'edit', action: () => setViewMode('edit') },
-    { label: '分屏模式', active: viewMode === 'split', action: () => setViewMode('split') },
-    { label: '预览模式', active: viewMode === 'preview', action: () => setViewMode('preview') },
+    { label: t('menu.editMode'), active: viewMode === 'edit', action: () => setViewMode('edit') },
+    { label: t('menu.splitMode'), active: viewMode === 'split', action: () => setViewMode('split') },
+    { label: t('menu.previewMode'), active: viewMode === 'preview', action: () => setViewMode('preview') },
     { divider: true },
-    { label: '切换主题', active: theme === 'dark', action: handleThemeToggle },
+    { label: t('menu.toggleTheme'), active: theme === 'dark', action: handleThemeToggle },
     { divider: true },
-    { label: '搜索/替换', shortcut: 'Ctrl+F', action: onSearch },
-    { label: '目录', active: showToc, action: toggleToc },
+    ...LANGUAGES.map((lang) => ({
+      label: lang.native,
+      active: language === lang.value,
+      action: () => setLanguage(lang.value)
+    })),
     { divider: true },
-    { label: '自动保存', active: autosave, action: () => setAutosave(!autosave) },
-    { label: '自动换行', active: wordWrap, action: () => setWordWrap(!wordWrap) },
+    { label: t('menu.searchReplace'), shortcut: 'Ctrl+F', action: onSearch },
+    { label: t('menu.toc'), active: showToc, action: toggleToc },
     { divider: true },
-    { label: '导出 HTML', action: () => exportCurrentHTML() },
-    { label: '导出 PDF', action: () => exportCurrentPDF() },
-    { label: '导出 Word', action: () => exportCurrentDocx() },
+    { label: t('menu.autosave'), active: autosave, action: () => setAutosave(!autosave) },
+    { label: t('menu.wordWrap'), active: wordWrap, action: () => setWordWrap(!wordWrap) },
     { divider: true },
-    { label: '缩小字体', action: handleZoomOut },
-    { label: '放大字体', action: handleZoomIn },
+    { label: t('menu.exportHtml'), action: () => exportCurrentHTML() },
+    { label: t('menu.exportPdf'), action: () => exportCurrentPDF() },
+    { label: t('menu.exportWord'), action: () => exportCurrentDocx() },
     { divider: true },
-    { label: '检查更新', action: handleCheckUpdates },
-    { label: '关于 MDE', action: () => setAboutOpen(true) }
+    { label: t('menu.zoomOut'), action: handleZoomOut },
+    { label: t('menu.zoomIn'), action: handleZoomIn },
+    { divider: true },
+    { label: t('menu.checkUpdates'), action: handleCheckUpdates },
+    { label: t('menu.about'), action: () => setAboutOpen(true) }
   ]
 
   return (
@@ -173,7 +187,7 @@ export const AppMenu: React.FC<AppMenuProps> = ({ onSearch }) => {
         <button
           className="app-menu-btn"
           onClick={() => setOpen((prev) => !prev)}
-          title="菜单"
+          title={t('menu.menuButton')}
           aria-haspopup="true"
           aria-expanded={open}
         >
@@ -211,15 +225,13 @@ export const AppMenu: React.FC<AppMenuProps> = ({ onSearch }) => {
         )}
       </div>
 
-      <Dialog open={aboutOpen} onClose={() => setAboutOpen(false)} title="关于 MDE">
+      <Dialog open={aboutOpen} onClose={() => setAboutOpen(false)} title={t('menu.about')}>
         <div className="about-content">
           <div className="about-logo">MDE</div>
           <p className="about-version">MDE Markdown Editor</p>
-          <p className="about-version">版本：{appVersion}</p>
-          <p className="about-author">作者：Alben Q</p>
-          <p className="about-desc">
-            全功能桌面端 Markdown 编辑器，基于 Electron + React + CodeMirror 构建。
-          </p>
+          <p className="about-version">{t('menu.version', { version: appVersion })}</p>
+          <p className="about-author">{t('menu.author', { author: 'Alben Q' })}</p>
+          <p className="about-desc">{t('menu.aboutDesc')}</p>
           <a
             className="modal-link"
             href={GITHUB_URL}
@@ -233,20 +245,32 @@ export const AppMenu: React.FC<AppMenuProps> = ({ onSearch }) => {
         </div>
       </Dialog>
 
-      <Dialog open={updateOpen} onClose={() => setUpdateOpen(false)} title="检查更新">
+      <Dialog open={updateOpen} onClose={() => setUpdateOpen(false)} title={t('menu.checkUpdates')}>
         <div className="update-content">
           {updateLoading ? (
             <div className="update-loading">
               <span className="preview-spinner" />
-              <span>正在检查更新...</span>
+              <span>{t('menu.checkingUpdates')}</span>
             </div>
           ) : updateResult?.error ? (
-            <p className="update-error">检查更新失败：{updateResult.error}</p>
+            <p className="update-error">{t('menu.updateFailed', { error: updateResult.error })}</p>
           ) : updateResult?.hasUpdate ? (
             <div>
-              <p className="update-info">发现新版本，可前往下载。</p>
-              <p className="update-meta">远程版本日期：{updateResult.remoteDate || '未知'}</p>
-              <p className="update-meta">当前版本日期：{updateResult.localDate || '未知'}</p>
+              {updateResult.hasVersionUpdate ? (
+                <p className="update-info">
+                  {t('menu.updateNewVersion', { version: updateResult.remoteVersion || t('common.unknown') })}
+                </p>
+              ) : (
+                <p className="update-info">{t('menu.updateByCommit')}</p>
+              )}
+              {updateResult.localVersion && updateResult.remoteVersion && (
+                <p className="update-meta">
+                  {t('menu.updateCurrentVersion', { version: updateResult.localVersion })} ·{' '}
+                  {t('menu.updateLatestVersion', { version: updateResult.remoteVersion })}
+                </p>
+              )}
+              <p className="update-meta">{t('menu.updateRemoteDate', { date: updateResult.remoteDate || t('common.unknown') })}</p>
+              <p className="update-meta">{t('menu.updateLocalDate', { date: updateResult.localDate || t('common.unknown') })}</p>
               <a
                 className="modal-link"
                 href={RELEASE_URL}
@@ -259,7 +283,7 @@ export const AppMenu: React.FC<AppMenuProps> = ({ onSearch }) => {
               </a>
             </div>
           ) : (
-            <p className="update-ok">已是最新版本</p>
+            <p className="update-ok">{t('menu.upToDate')}</p>
           )}
         </div>
       </Dialog>

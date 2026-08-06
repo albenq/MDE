@@ -1,4 +1,5 @@
 import React, { useRef, useImperativeHandle, forwardRef } from 'react'
+import { useT } from '../../i18n'
 
 export interface PreviewFrameHandle {
   scrollTo: (scrollTop: number) => void
@@ -29,6 +30,7 @@ export const PreviewFrame = forwardRef<PreviewFrameHandle, PreviewFrameProps>(({
 }, ref) => {
   const iframeRef = useRef<HTMLIFrameElement>(null)
   const scrollListenerRef = useRef<((e: Event) => void) | null>(null)
+  const t = useT()
 
   // 在 iframe 每次加载/刷新后注入事件监听
   // srcdoc 更新时浏览器会创建新 document，所以每次都需要重新绑定
@@ -103,7 +105,7 @@ export const PreviewFrame = forwardRef<PreviewFrameHandle, PreviewFrameProps>(({
               <line x1="16" y1="13" x2="8" y2="13" />
               <line x1="16" y1="17" x2="8" y2="17" />
             </svg>
-            <p>在左侧编辑 Markdown<br/>实时预览将显示在这里</p>
+            <p dangerouslySetInnerHTML={{ __html: t('preview.emptyHint') }} />
           </div>
         </div>
       )}

@@ -1,6 +1,15 @@
 import { Menu, app, BrowserWindow, MenuItemConstructorOptions } from 'electron'
+import { mt, getMainLanguage, LANGUAGES } from './i18n'
 
-export function createMenu(): void {
+/**
+ * 通知渲染进程切换语言（渲染进程持有语言状态与持久化，
+ * 变更后通过 app:set-language 回传主进程重建菜单）
+ */
+function sendSetLanguage(lang: string): void {
+  BrowserWindow.getFocusedWindow()?.webContents.send('menu:set-language', lang)
+}
+
+export function applyMenu(): void {
   const isMac = process.platform === 'darwin'
 
   const template: MenuItemConstructorOptions[] = [
@@ -22,72 +31,72 @@ export function createMenu(): void {
       : []),
 
     {
-      label: '文件',
+      label: mt('native.file'),
       submenu: [
         {
-          label: '新建',
+          label: mt('native.newFile'),
           accelerator: 'CmdOrCtrl+N',
           click: () => BrowserWindow.getFocusedWindow()?.webContents.send('menu:new-file')
         },
         {
-          label: '打开...',
+          label: mt('native.open'),
           accelerator: 'CmdOrCtrl+O',
           click: () => BrowserWindow.getFocusedWindow()?.webContents.send('menu:open-file')
         },
         { type: 'separator' },
         {
-          label: '保存',
+          label: mt('native.save'),
           accelerator: 'CmdOrCtrl+S',
           click: () => BrowserWindow.getFocusedWindow()?.webContents.send('menu:save')
         },
         {
-          label: '另存为...',
+          label: mt('native.saveAs'),
           accelerator: 'CmdOrCtrl+Shift+S',
           click: () => BrowserWindow.getFocusedWindow()?.webContents.send('menu:save-as')
         },
         { type: 'separator' },
         {
-          label: '导出 HTML...',
+          label: mt('native.exportHtml'),
           click: () => BrowserWindow.getFocusedWindow()?.webContents.send('menu:export-html')
         },
         {
-          label: '导出 PDF...',
+          label: mt('native.exportPdf'),
           accelerator: 'CmdOrCtrl+P',
           click: () => BrowserWindow.getFocusedWindow()?.webContents.send('menu:export-pdf')
         },
         {
-          label: '导出 Word...',
+          label: mt('native.exportWord'),
           click: () => BrowserWindow.getFocusedWindow()?.webContents.send('menu:export-docx')
         }
       ]
     },
 
     {
-      label: '编辑',
+      label: mt('native.edit'),
       submenu: [
         {
-          label: '加粗',
+          label: mt('native.bold'),
           accelerator: 'CmdOrCtrl+B',
           click: () => BrowserWindow.getFocusedWindow()?.webContents.send('menu:toggle-bold')
         },
         {
-          label: '斜体',
+          label: mt('native.italic'),
           accelerator: 'CmdOrCtrl+I',
           click: () => BrowserWindow.getFocusedWindow()?.webContents.send('menu:toggle-italic')
         },
         { type: 'separator' },
         {
-          label: '插入代码',
+          label: mt('native.insertCode'),
           accelerator: 'CmdOrCtrl+Shift+C',
           click: () => BrowserWindow.getFocusedWindow()?.webContents.send('menu:insert-code')
         },
         {
-          label: '插入链接',
+          label: mt('native.insertLink'),
           accelerator: 'CmdOrCtrl+K',
           click: () => BrowserWindow.getFocusedWindow()?.webContents.send('menu:insert-link')
         },
         {
-          label: '插入图片',
+          label: mt('native.insertImage'),
           accelerator: 'CmdOrCtrl+Shift+I',
           click: () => BrowserWindow.getFocusedWindow()?.webContents.send('menu:insert-image')
         },
@@ -98,15 +107,15 @@ export function createMenu(): void {
     },
 
     {
-      label: '视图',
+      label: mt('native.view'),
       submenu: [
         {
-          label: '切换预览',
+          label: mt('native.togglePreview'),
           accelerator: 'CmdOrCtrl+Shift+P',
           click: () => BrowserWindow.getFocusedWindow()?.webContents.send('menu:toggle-preview')
         },
         {
-          label: '切换侧边栏',
+          label: mt('native.toggleSidebar'),
           accelerator: 'CmdOrCtrl+Shift+B',
           click: () => BrowserWindow.getFocusedWindow()?.webContents.send('menu:toggle-sidebar')
         },
@@ -119,17 +128,27 @@ export function createMenu(): void {
     },
 
     {
-      label: '帮助',
+      label: mt('native.language'),
+      submenu: LANGUAGES.map(({ value, native }) => ({
+        label: native,
+        type: 'radio' as const,
+        checked: getMainLanguage() === value,
+        click: () => sendSetLanguage(value)
+      }))
+    },
+
+    {
+      label: mt('native.help'),
       submenu: [
         {
-          label: '关于 MDE',
+          label: mt('native.about'),
           click: () => {
             const { dialog } = require('electron')
             dialog.showMessageBox({
               type: 'info',
-              title: '关于 MDE',
+              title: mt('native.aboutTitle'),
               message: 'MDE - Markdown Editor',
-              detail: '版本 1.0.0\n全功能桌面端 Markdown 编辑器\n基于 Electron + CodeMirror 6 + unified 技术栈'
+              detail: mt('native.aboutDetail', { version: app.getVersion() })
             })
           }
         }
@@ -139,4 +158,9 @@ export function createMenu(): void {
 
   const menu = Menu.buildFromTemplate(template)
   Menu.setApplicationMenu(menu)
+}
+
+/** 兼容旧入口（createMenu 即 applyMenu） */
+export function createMenu(): void {
+  applyMenu()
 }

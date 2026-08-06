@@ -9,6 +9,7 @@ import { SearchReplace } from './components/common/SearchReplace'
 import { CommandPalette } from './components/common/CommandPalette'
 import { useDocumentStore } from './store/document'
 import { useEditorStore } from './store/editor'
+import { useT, useI18nStore, Language } from './i18n'
 import { fileService } from './services/file-service'
 import { exportCurrentHTML, exportCurrentPDF, exportCurrentDocx } from './services/export-helper'
 import { applyLightTheme } from './themes/light'
@@ -26,6 +27,8 @@ const App: React.FC<AppProps> = ({ onMounted }) => {
   const previewRef = useRef<MarkdownPreviewHandle>(null)
   const isSyncingScroll = useRef(false)
 
+  const t = useT()
+
   // 通知主进程 React 已挂载完成
   useEffect(() => {
     onMounted?.()
@@ -42,8 +45,25 @@ const App: React.FC<AppProps> = ({ onMounted }) => {
         if (config.theme && config.theme !== editorStore.theme) {
           window.electronAPI?.setTheme(config.theme as string)
         }
+        // 应用已保存的语言（同步主进程原生菜单）
+        if (config.language === 'zh' || config.language === 'en' || config.language === 'ja') {
+          useI18nStore.getState().setLanguage(config.language as Language)
+          window.electronAPI?.setLanguage(config.language as string)
+        }
       }
     })
+  }, [])
+
+  // 语言变化时自动持久化并同步主进程
+  useEffect(() => {
+    const unsubscribe = useI18nStore.subscribe((state, prev) => {
+      if (state.language === prev.language) return
+      if (!window.electronAPI) return
+      const config = { ...useEditorStore.getState().exportState(), language: state.language }
+      window.electronAPI.saveConfig(config as Record<string, unknown>)
+      window.electronAPI.setLanguage(state.language)
+    })
+    return () => unsubscribe()
   }, [])
 
   // 配置变化时自动持久化 (防抖)
@@ -56,7 +76,7 @@ const App: React.FC<AppProps> = ({ onMounted }) => {
 
       if (saveTimerRef.current) clearTimeout(saveTimerRef.current)
       saveTimerRef.current = setTimeout(() => {
-        const config = useEditorStore.getState().exportState()
+        const config = { ...useEditorStore.getState().exportState(), language: useI18nStore.getState().language }
         window.electronAPI?.saveConfig(config as Record<string, unknown>)
       }, 500)
     })
@@ -81,67 +101,67 @@ const App: React.FC<AppProps> = ({ onMounted }) => {
   const commands = [
     {
       id: 'new-file',
-      label: '新建文件',
+      label: t('app.newFile'),
       shortcut: 'Ctrl+N',
       action: () => fileService.newDocument()
     },
     {
       id: 'open-file',
-      label: '打开文件...',
+      label: t('app.openFile'),
       shortcut: 'Ctrl+O',
       action: () => fileService.open()
     },
     {
       id: 'save-file',
-      label: '保存文件',
+      label: t('app.saveFile'),
       shortcut: 'Ctrl+S',
       action: () => fileService.save()
     },
     {
       id: 'save-as',
-      label: '另存为...',
+      label: t('app.saveAs'),
       shortcut: 'Ctrl+Shift+S',
       action: () => fileService.saveAs()
     },
     {
       id: 'toggle-preview',
-      label: '切换预览模式',
+      label: t('app.togglePreview'),
       shortcut: 'Ctrl+Shift+P',
       action: () => editorStore.toggleViewMode()
     },
     {
       id: 'toggle-sidebar',
-      label: '切换侧边栏',
+      label: t('app.toggleSidebar'),
       shortcut: 'Ctrl+Shift+B',
       action: () => editorStore.toggleSidebar()
     },
     {
       id: 'search',
-      label: '搜索/替换',
+      label: t('app.searchReplace'),
       shortcut: 'Ctrl+F',
       action: () => setShowSearch(true)
     },
     {
       id: 'export-html',
-      label: '导出 HTML',
+      label: t('app.exportHtml'),
       shortcut: '',
       action: () => handleExportHTML()
     },
     {
       id: 'export-pdf',
-      label: '导出 PDF',
+      label: t('app.exportPdf'),
       shortcut: '',
       action: () => handleExportPDF()
     },
     {
       id: 'export-docx',
-      label: '导出 Word',
+      label: t('app.exportWord'),
       shortcut: '',
       action: () => handleExportDocx()
     },
     {
       id: 'toggle-theme',
-      label: '切换主题',
+      label: t('app.toggleTheme'),
       shortcut: '',
       action: () => {
         const newTheme = editorStore.theme === 'light' ? 'dark' : 'light'
@@ -177,7 +197,12 @@ const App: React.FC<AppProps> = ({ onMounted }) => {
       'menu:insert-link': () => { /* already handled by keymap */ },
       'menu:insert-image': () => { /* already handled by keymap */ },
       'menu:toggle-preview': () => editorStore.toggleViewMode(),
-      'menu:toggle-sidebar': () => editorStore.toggleSidebar()
+      'menu:toggle-sidebar': () => editorStore.toggleSidebar(),
+      'menu:set-language': (lang?: unknown) => {
+        if (typeof lang === 'string' && (lang === 'zh' || lang === 'en' || lang === 'ja')) {
+          useI18nStore.getState().setLanguage(lang as Language)
+        }
+      }
     }
 
     for (const channel of Object.keys(menuActions)) {
@@ -318,7 +343,7 @@ const App: React.FC<AppProps> = ({ onMounted }) => {
   const handleClose = useCallback(() => {
     const { isDirty } = documentStore
     if (isDirty) {
-      const result = window.confirm('当前文档尚未保存，是否在关闭前保存？\n\n点击"确定"保存后关闭\n点击"取消"不保存直接关闭')
+      const result = window.confirm(t('app.confirmClose'))
       if (result) {
         // 确定 → 保存后关闭
         fileService.save().then(() => window.electronAPI?.closeWindow())
@@ -381,7 +406,7 @@ const App: React.FC<AppProps> = ({ onMounted }) => {
         {/* 侧边栏 (目录) */}
         {editorStore.showSidebar && editorStore.showToc && toc.length > 0 && (
           <div className="sidebar">
-            <div className="sidebar-header">目录</div>
+            <div className="sidebar-header">{t('app.tocHeader')}</div>
             <div className="sidebar-toc">
               {toc.map((item, index) => (
                 <div

@@ -6,6 +6,7 @@ import { existsSync, readdirSync } from 'fs'
 import { pathToFileURL } from 'url'
 import HTMLtoDOCX from '@turbodocx/html-to-docx'
 import { IPC_CHANNELS } from '../../shared/ipc-channels'
+import { mt } from '../i18n'
 
 // 递归查找时跳过的目录（与 main.ts 保持一致）
 const SKIP_DIRS = new Set(['node_modules', '.git', '.svn', '.hg', 'dist', 'out', 'release'])
@@ -187,7 +188,7 @@ export function registerExportIPC(): void {
   ipcMain.handle(IPC_CHANNELS.EXPORT_PDF, async (_event, html: string, filePath: string | null) => {
     // 1. 弹出保存对话框，默认路径 = md 文件同目录同名 .pdf
     const result = await dialog.showSaveDialog({
-      title: '导出为 PDF',
+      title: mt('native.exportPdfTitle'),
       filters: [{ name: 'PDF', extensions: ['pdf'] }],
       defaultPath: defaultPdfPath(filePath)
     })
@@ -255,8 +256,8 @@ export function registerExportIPC(): void {
   ipcMain.handle(IPC_CHANNELS.EXPORT_DOCX, async (_event, html: string, filePath: string | null) => {
     // 1. 弹出保存对话框，默认路径 = md 文件同目录同名 .docx
     const result = await dialog.showSaveDialog({
-      title: '导出为 Word 文档',
-      filters: [{ name: 'Word 文档', extensions: ['docx'] }],
+      title: mt('native.exportWordTitle'),
+      filters: [{ name: mt('native.wordDoc'), extensions: ['docx'] }],
       defaultPath: defaultDocxPath(filePath)
     })
 

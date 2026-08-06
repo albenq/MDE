@@ -3,6 +3,7 @@ import type { TocItem } from './renderer'
 import { renderMarkdownLazy, wrapHTMLLazy } from '../../services/render-loader'
 import { PreviewFrame, PreviewFrameHandle } from './PreviewFrame'
 import { useEditorStore } from '../../store/editor'
+import { useT } from '../../i18n'
 
 export interface MarkdownPreviewHandle {
   scrollTo: (scrollTop: number) => void
@@ -28,6 +29,7 @@ export const MarkdownPreview = forwardRef<MarkdownPreviewHandle, MarkdownPreview
   const [isRendering, setIsRendering] = useState(false)
   const [renderError, setRenderError] = useState<string | null>(null)
   const { theme, fontSize } = useEditorStore()
+  const t = useT()
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const previewFrameRef = useRef<PreviewFrameHandle>(null)
   const contentVersionRef = useRef(0)  // 递增以检测内容变化
@@ -94,12 +96,12 @@ export const MarkdownPreview = forwardRef<MarkdownPreviewHandle, MarkdownPreview
       {isRendering && (
         <div className="preview-loading">
           <div className="preview-spinner" />
-          <span>渲染中...</span>
+          <span>{t('preview.rendering')}</span>
         </div>
       )}
       {renderError && (
         <div className="preview-error-bar">
-          <span>渲染警告：{renderError}</span>
+          <span>{t('preview.renderWarning', { error: renderError })}</span>
         </div>
       )}
       <PreviewFrame ref={previewFrameRef} html={html} onScroll={onScroll} />
