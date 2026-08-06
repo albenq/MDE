@@ -148,6 +148,7 @@ export const zh = {
   // ===== 编辑器 (Editor) =====
   'editor.linkText': '链接文本',
   'editor.imageDesc': '图片描述',
+  'editor.imageInsertFailed': '图片保存失败：{error}',
 
   // ===== 预览 (Preview) =====
   'preview.rendering': '渲染中...',

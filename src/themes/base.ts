@@ -77,7 +77,9 @@ export const lightThemeVars = {
   '--editor-bg': '#ffffff',
   '--editor-text': '#1a1a2e',
   '--editor-cursor': '#1a1a2e',
-  '--editor-selection': '#b3d4fc',
+  // 反色选中（亮色主题）：背景 = 深蓝，文字 = 白
+  '--editor-selection-bg': '#868e96',
+  '--editor-selection-text': '#ffffff',
   '--editor-gutter': '#f0f1f3',
   '--editor-gutter-text': '#868e96',
   '--editor-line-active': '#f8f9fa',
@@ -149,7 +151,9 @@ export const darkThemeVars: Record<string, string> = {
   '--editor-bg': '#1a1b26',
   '--editor-text': '#c9d1d9',
   '--editor-cursor': '#c9d1d9',
-  '--editor-selection': '#264f78',
+  // 反色选中（暗色主题）：背景 = 白，文字 = 深蓝
+  '--editor-selection-bg': '#ffffff',
+  '--editor-selection-text': '#1e3a8a',
   '--editor-gutter': '#161b22',
   '--editor-gutter-text': '#484f58',
   '--editor-line-active': '#1f2133',

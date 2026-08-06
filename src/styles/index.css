@@ -363,7 +363,15 @@ html, body, #root {
 }
 
 .editor-container .cm-selectionBackground {
-  background: var(--editor-selection) !important;
+  background: var(--editor-selection-bg) !important;
+}
+
+/* 反色显示：选中文字的前景色与背景色互换（reverse video）。
+   由 useEditor 的 selectionTextColorField 在选中范围上打上 cm-selectionText 标记，
+   这里强制覆盖所有层级（含语法高亮 span）的文字颜色 */
+.editor-container .cm-selectionText,
+.editor-container .cm-selectionText * {
+  color: var(--editor-selection-text) !important;
 }
 
 .editor-container .cm-content {

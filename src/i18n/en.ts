@@ -148,6 +148,7 @@ export const en = {
   // ===== Editor =====
   'editor.linkText': 'Link text',
   'editor.imageDesc': 'Image description',
+  'editor.imageInsertFailed': 'Failed to save image: {error}',
 
   // ===== Preview =====
   'preview.rendering': 'Rendering...',

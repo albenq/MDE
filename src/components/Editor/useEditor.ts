@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState, useEffect } from 'react'
-import { EditorView, keymap, lineNumbers, highlightActiveLineGutter, highlightActiveLine, drawSelection, rectangularSelection, crosshairCursor } from '@codemirror/view'
-import { EditorState, Compartment } from '@codemirror/state'
+import { EditorView, keymap, lineNumbers, highlightActiveLineGutter, highlightActiveLine, drawSelection, rectangularSelection, crosshairCursor, Decoration } from '@codemirror/view'
+import { EditorState, Compartment, StateField, RangeSet } from '@codemirror/state'
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands'
 import { closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete'
 import { searchKeymap, highlightSelectionMatches, SearchQuery, setSearchQuery as cmSetSearchQuery, replaceNext, replaceAll as cmReplaceAll, findNext, findPrevious } from '@codemirror/search'
@@ -8,6 +8,7 @@ import { foldGutter, indentOnInput, bracketMatching, foldKeymap } from '@codemir
 
 import { createMarkdownExtension } from './extensions/markdown'
 import { createKeymapExtension } from './extensions/keymap'
+import { createImageInsertExtension } from './extensions/image-insert'
 
 interface UseEditorOptions {
   initialContent?: string
@@ -38,6 +39,38 @@ interface UseEditorReturn {
   scrollToLine: (line: number) => void
 }
 
+/**
+ * 反色选中的文字颜色装饰。
+ *
+ * 在选中范围上打上 `cm-selectionText` 标记，配合 CSS
+ * `.cm-selectionText, .cm-selectionText * { color: var(--editor-selection-text) !important }`
+ * 强制将选中文字的前景色反转为背景色（reverse video）。
+ *
+ * 不使用原生 `::selection` 是因为 Chromium 对 contenteditable 内
+ * `::selection` 的 color 支持不可靠，而 Decoration 与
+ * highlightSelectionMatches 走同一渲染通道，行为确定。
+ */
+const selectionTextColorField = StateField.define<RangeSet<Decoration>>({
+  create(state) {
+    return computeSelectionTextDecoration(state)
+  },
+  update(deco, tr) {
+    if (tr.selection || tr.docChanged) {
+      return computeSelectionTextDecoration(tr.state)
+    }
+    return deco.map(tr.changes)
+  },
+  provide: (f) => EditorView.decorations.from(f)
+})
+
+function computeSelectionTextDecoration(state: EditorState): RangeSet<Decoration> {
+  const ranges = state.selection.ranges.filter((r) => !r.empty)
+  if (ranges.length === 0) return Decoration.none
+  return Decoration.set(
+    ranges.map((r) => Decoration.mark({ class: 'cm-selectionText' }).range(r.from, r.to))
+  )
+}
+
 export function useEditor(options: UseEditorOptions): UseEditorReturn {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const viewRef = useRef<EditorView | null>(null)
@@ -48,6 +81,8 @@ export function useEditor(options: UseEditorOptions): UseEditorReturn {
   const themeCompartment = useRef(new Compartment())
   const lineNumberCompartment = useRef(new Compartment())
   const wordWrapCompartment = useRef(new Compartment())
+  // 外部内容同步（如打开文件）dispatch 时抑制 onChange 反馈，避免文档被误标记为已修改
+  const suppressChangeRef = useRef(false)
   const [view, setView] = useState<EditorView | null>(null)
 
   // 保持回调引用更新
@@ -62,7 +97,11 @@ export function useEditor(options: UseEditorOptions): UseEditorReturn {
       if (update.docChanged) {
         const content = update.state.doc.toString()
         contentRef.current = content
-        onChangeRef.current?.(content)
+        if (suppressChangeRef.current) {
+          suppressChangeRef.current = false
+        } else {
+          onChangeRef.current?.(content)
+        }
       }
 
       if (update.selectionSet || update.docChanged) {
@@ -86,6 +125,7 @@ export function useEditor(options: UseEditorOptions): UseEditorReturn {
       foldGutter(),
       history(),
       highlightSelectionMatches(),
+      selectionTextColorField,
       updateListener,
       keymap.of([
         ...defaultKeymap,
@@ -109,7 +149,7 @@ export function useEditor(options: UseEditorOptions): UseEditorReturn {
         borderLeftColor: 'var(--editor-cursor)'
       },
       '.cm-selectionBackground': {
-        backgroundColor: 'var(--editor-selection) !important'
+        backgroundColor: 'var(--editor-selection-bg) !important'
       },
       '.cm-gutters': {
         backgroundColor: 'var(--editor-gutter)',
@@ -149,6 +189,7 @@ export function useEditor(options: UseEditorOptions): UseEditorReturn {
         ...basicExtensions,
         createMarkdownExtension(),
         createKeymapExtension(),
+        createImageInsertExtension(),
         themeExtension,
         lineNumberExtension,
         wordWrapExtension
@@ -224,7 +265,7 @@ export function useEditor(options: UseEditorOptions): UseEditorReturn {
             '.cm-content': { caretColor: 'var(--editor-cursor)' },
             '.cm-cursor': { borderLeftColor: 'var(--editor-cursor)' },
             '.cm-selectionBackground': {
-              backgroundColor: 'var(--editor-selection) !important'
+              backgroundColor: 'var(--editor-selection-bg) !important'
             },
             '.cm-gutters': {
               backgroundColor: 'var(--editor-gutter)',
@@ -257,8 +298,11 @@ export function useEditor(options: UseEditorOptions): UseEditorReturn {
   const updateContent = useCallback((content: string) => {
     if (viewRef.current && content !== contentRef.current) {
       contentRef.current = content
+      suppressChangeRef.current = true
       viewRef.current.dispatch({
-        changes: { from: 0, to: viewRef.current.state.doc.length, insert: content }
+        changes: { from: 0, to: viewRef.current.state.doc.length, insert: content },
+        // 显式重置选中为折叠光标（文档开头），避免旧选区被映射成整篇选中
+        selection: { anchor: 0 }
       })
     }
   }, [])

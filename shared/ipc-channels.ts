@@ -12,6 +12,7 @@ export const IPC_CHANNELS = {
   FILE_GET_CONTENT: 'file:get-content',
   FILE_SET_CONTENT: 'file:set-content',
   FILE_GET_PATH: 'file:get-path',
+  FILE_SAVE_IMAGE: 'file:save-image',
 
   // 窗口操作
   WINDOW_MINIMIZE: 'window:minimize',

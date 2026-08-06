@@ -11,6 +11,8 @@ const electronAPI = {
   getFilePath: () => ipcRenderer.invoke(IPC_CHANNELS.FILE_GET_PATH),
   openFileByPath: (filePath: string) => ipcRenderer.invoke(IPC_CHANNELS.FILE_OPEN_PATH, filePath),
   getPendingOpenFilePath: () => ipcRenderer.invoke(IPC_CHANNELS.FILE_GET_PENDING_PATH),
+  saveImage: (payload: { data: Uint8Array; fileName: string; mimeType: string; docFilePath: string | null }) =>
+    ipcRenderer.invoke(IPC_CHANNELS.FILE_SAVE_IMAGE, payload),
 
   // 窗口操作
   minimizeWindow: () => ipcRenderer.send(IPC_CHANNELS.WINDOW_MINIMIZE),

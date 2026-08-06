@@ -6,6 +6,7 @@ import rehypeSlug from 'rehype-slug'
 import rehypeStringify from 'rehype-stringify'
 import { KATEX_CSS_LOCAL, KATEX_CSS_URL } from '../../constants/katex'
 import { t } from '../../i18n'
+import { resolveImageSrc } from '../../../shared/image-paths'
 
 /**
  * 创建 Unified 处理器
@@ -13,89 +14,6 @@ import { t } from '../../i18n'
  * remark-math / rehype-katex / rehype-raw 通过动态导入懒加载
  */
 let processorLevel = -1 // -1=未确定, 0=full, 1=no-katex, 2=basic-only
-
-/**
- * 纯 JS 路径工具（渲染进程无 node path 模块）
- */
-
-/** 取目录部分（兼容 Windows 反斜杠与 Unix 斜杠） */
-function dirname(path: string): string {
-  const normalized = path.replace(/\\/g, '/')
-  const idx = normalized.lastIndexOf('/')
-  if (idx === -1) return '.'
-  if (idx === 0) return normalized.slice(0, 1) // "/" 根
-  return normalized.slice(0, idx)
-}
-
-/** 解析相对路径为绝对路径（基于 base 目录） */
-function resolvePath(baseDir: string, relativePath: string): string {
-  const base = baseDir.replace(/\\/g, '/')
-  const rel = relativePath.replace(/\\/g, '/')
-  const segments: string[] = []
-  const combined = (base.endsWith('/') ? base : base + '/') + rel
-  for (const seg of combined.split('/')) {
-    if (seg === '' || seg === '.') continue
-    if (seg === '..') {
-      if (segments.length > 0) segments.pop()
-      continue
-    }
-    segments.push(seg)
-  }
-  // 保留 Windows 盘符或 UNC 前缀
-  const prefix = /^[a-zA-Z]:/.test(combined) ? segments[0] + '/' : ''
-  const rest = segments.slice(/^[a-zA-Z]:/.test(combined) ? 1 : 0).join('/')
-  return prefix + rest
-}
-
-/**
- * 判断是否为协议化 URL（http/https/data/file/mde-asset 等）
- * 注意：排除 Windows 盘符（如 C:），它不是协议
- */
-function isProtocolUrl(src: string): boolean {
-  if (/^[a-zA-Z]:[\\/]/.test(src)) return false // Windows 盘符绝对路径
-  return /^[a-z][a-z0-9+.-]*:\/\//i.test(src) || /^data:/i.test(src) || /^[a-z][a-z0-9+.-]*:/i.test(src)
-}
-
-/**
- * 判断是否为绝对路径（Windows 盘符 / UNC，或 Unix 根路径）
- */
-function isAbsolutePath(src: string): boolean {
-  return /^[a-zA-Z]:[\\/]/.test(src) || /^\\\\/.test(src) || src.startsWith('/')
-}
-
-/**
- * 将相对图片路径解析为 mde-asset:// URL
- * - 绝对路径 → mde-asset://local/<绝对路径>（精确匹配）
- * - 相对路径 → mde-asset://find/<md目录>/<相对路径>（在 md 目录下精确或递归查找，
- *   兼容 Obsidian 附件存放于子目录的场景）
- * 例如: md 位于 C:\docs\a.md, 图片 ![[Pasted image xxx.png]]
- *   → mde-asset://find/C%3A%2Fdocs/Pasted%20image%20xxx.png
- */
-function resolveImageSrc(src: string, filePath: string | null): string {
-  // 网络 URL / data URI / 自定义协议 / 绝对协议 → 原样返回
-  if (isProtocolUrl(src)) return src
-
-  // remark-rehype 已将 src 做 URL 编码（如空格→%20），先还原再处理
-  let decoded: string
-  try {
-    decoded = decodeURIComponent(src)
-  } catch {
-    decoded = src
-  }
-
-  // 没有文件路径时，保留原样（可能是纯新建文档）
-  if (!filePath) return decoded
-
-  // 绝对路径直接转协议 URL（精确匹配）
-  if (isAbsolutePath(decoded)) {
-    const normalized = decoded.replace(/\\/g, '/')
-    return `mde-asset://local/${encodeURIComponent(normalized)}`
-  }
-
-  const baseDir = dirname(filePath)
-  const normalizedSrc = decoded.replace(/\\/g, '/')
-  return `mde-asset://find/${encodeURIComponent(baseDir)}/${encodeURIComponent(normalizedSrc)}`
-}
 
 /**
  * rehype 插件：将相对路径图片 src 重写为 mde-asset:// 本地协议 URL

@@ -1,7 +1,9 @@
 import { ipcMain, dialog } from 'electron'
 import { readFile, writeFile } from 'fs/promises'
 import { existsSync } from 'fs'
+import { dirname, join, relative, sep } from 'path'
 import { IPC_CHANNELS } from '../../shared/ipc-channels'
+import { resolveImageExtension, buildImageSaveName } from '../../shared/image-utils'
 import { mt } from '../i18n'
 
 // 当前打开的文件状态
@@ -91,6 +93,41 @@ export function registerFileIPC(): void {
     pendingOpenFilePath = null
     return { filePath }
   })
+
+  // 保存粘贴/拖放的图片到当前文档所在目录
+  ipcMain.handle(
+    IPC_CHANNELS.FILE_SAVE_IMAGE,
+    async (
+      _event,
+      payload: { data: Uint8Array; fileName: string; mimeType: string; docFilePath: string | null }
+    ) => {
+      try {
+        if (!payload?.data || payload.data.byteLength === 0) {
+          return { success: false, error: 'empty image data' }
+        }
+        if (!payload.docFilePath) {
+          return { success: false, error: 'no document file path' }
+        }
+
+        const ext = resolveImageExtension(payload.mimeType, payload.fileName, payload.data)
+        if (!ext) {
+          return { success: false, error: `unsupported image type: ${payload.mimeType}` }
+        }
+
+        const docDir = dirname(payload.docFilePath)
+        const fileName = buildImageSaveName(ext, (name) => existsSync(join(docDir, name)))
+        const filePath = join(docDir, fileName)
+        await writeFile(filePath, Buffer.from(payload.data))
+
+        // Markdown 链接使用相对路径（正斜杠分隔），预览通过 mde-asset:// 协议解析
+        const relativePath = relative(docDir, filePath).split(sep).join('/')
+
+        return { success: true, filePath, fileName, relativePath }
+      } catch (err) {
+        return { success: false, error: String(err) }
+      }
+    }
+  )
 }
 
 async function saveAs(content: string) {

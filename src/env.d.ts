@@ -9,6 +9,12 @@ interface ElectronAPI {
   getFilePath: () => Promise<{ filePath: string | null }>
   openFileByPath: (filePath: string) => Promise<{ success: boolean; content?: string; filePath?: string; error?: string }>
   getPendingOpenFilePath: () => Promise<{ filePath: string | null }>
+  saveImage: (payload: {
+    data: Uint8Array
+    fileName: string
+    mimeType: string
+    docFilePath: string | null
+  }) => Promise<{ success: boolean; filePath?: string; fileName?: string; relativePath?: string; error?: string }>
 
   minimizeWindow: () => void
   maximizeWindow: () => void

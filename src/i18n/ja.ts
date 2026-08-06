@@ -148,6 +148,7 @@ export const ja = {
   // ===== エディター (Editor) =====
   'editor.linkText': 'リンクテキスト',
   'editor.imageDesc': '画像の説明',
+  'editor.imageInsertFailed': '画像の保存に失敗しました：{error}',
 
   // ===== プレビュー (Preview) =====
   'preview.rendering': 'レンダリング中...',
