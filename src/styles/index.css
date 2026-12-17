@@ -366,12 +366,10 @@ html, body, #root {
   background: var(--editor-selection-bg) !important;
 }
 
-/* 反色显示：选中文字的前景色与背景色互换（reverse video）。
-   由 useEditor 的 selectionTextColorField 在选中范围上打上 cm-selectionText 标记，
-   这里强制覆盖所有层级（含语法高亮 span）的文字颜色 */
-.editor-container .cm-selectionText,
-.editor-container .cm-selectionText * {
-  color: var(--editor-selection-text) !important;
+/* CodeMirror draws selections below the content. An opaque active-line
+   background would hide the selection, especially for single-line selections. */
+.editor-container .cm-editor.cm-has-selection .cm-activeLine {
+  background: transparent;
 }
 
 .editor-container .cm-content {

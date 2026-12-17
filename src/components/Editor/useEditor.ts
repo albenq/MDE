@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState, useEffect } from 'react'
-import { EditorView, keymap, lineNumbers, highlightActiveLineGutter, highlightActiveLine, drawSelection, rectangularSelection, crosshairCursor, Decoration } from '@codemirror/view'
-import { EditorState, Compartment, StateField, RangeSet } from '@codemirror/state'
+import { EditorView, keymap, lineNumbers, highlightActiveLineGutter, highlightActiveLine, drawSelection, rectangularSelection, crosshairCursor } from '@codemirror/view'
+import { EditorState, Compartment } from '@codemirror/state'
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands'
 import { closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete'
 import { searchKeymap, highlightSelectionMatches, SearchQuery, setSearchQuery as cmSetSearchQuery, replaceNext, replaceAll as cmReplaceAll, findNext, findPrevious } from '@codemirror/search'
@@ -37,38 +37,6 @@ interface UseEditorReturn {
   searchNext: () => void
   searchPrev: () => void
   scrollToLine: (line: number) => void
-}
-
-/**
- * 反色选中的文字颜色装饰。
- *
- * 在选中范围上打上 `cm-selectionText` 标记，配合 CSS
- * `.cm-selectionText, .cm-selectionText * { color: var(--editor-selection-text) !important }`
- * 强制将选中文字的前景色反转为背景色（reverse video）。
- *
- * 不使用原生 `::selection` 是因为 Chromium 对 contenteditable 内
- * `::selection` 的 color 支持不可靠，而 Decoration 与
- * highlightSelectionMatches 走同一渲染通道，行为确定。
- */
-const selectionTextColorField = StateField.define<RangeSet<Decoration>>({
-  create(state) {
-    return computeSelectionTextDecoration(state)
-  },
-  update(deco, tr) {
-    if (tr.selection || tr.docChanged) {
-      return computeSelectionTextDecoration(tr.state)
-    }
-    return deco.map(tr.changes)
-  },
-  provide: (f) => EditorView.decorations.from(f)
-})
-
-function computeSelectionTextDecoration(state: EditorState): RangeSet<Decoration> {
-  const ranges = state.selection.ranges.filter((r) => !r.empty)
-  if (ranges.length === 0) return Decoration.none
-  return Decoration.set(
-    ranges.map((r) => Decoration.mark({ class: 'cm-selectionText' }).range(r.from, r.to))
-  )
 }
 
 export function useEditor(options: UseEditorOptions): UseEditorReturn {
@@ -116,6 +84,9 @@ export function useEditor(options: UseEditorOptions): UseEditorReturn {
       lineNumbers({ formatNumber: (n) => String(n) }),
       highlightActiveLineGutter(),
       highlightActiveLine(),
+      EditorView.editorAttributes.of((view) => ({
+        class: view.state.selection.ranges.some((range) => !range.empty) ? 'cm-has-selection' : ''
+      })),
       drawSelection(),
       rectangularSelection(),
       crosshairCursor(),
@@ -125,7 +96,6 @@ export function useEditor(options: UseEditorOptions): UseEditorReturn {
       foldGutter(),
       history(),
       highlightSelectionMatches(),
-      selectionTextColorField,
       updateListener,
       keymap.of([
         ...defaultKeymap,
