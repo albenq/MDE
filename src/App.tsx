@@ -6,6 +6,7 @@ import { MarkdownEditor, MarkdownEditorHandle } from './components/Editor/Markdo
 import { MarkdownPreview, MarkdownPreviewHandle } from './components/Preview/MarkdownPreview'
 import { SplitPane } from './components/common/SplitPane'
 import { SearchReplace } from './components/common/SearchReplace'
+import { Dialog } from './components/common/Dialog'
 import { CommandPalette } from './components/common/CommandPalette'
 import { useDocumentStore } from './store/document'
 import { useEditorStore } from './store/editor'
@@ -15,6 +16,7 @@ import { exportCurrentHTML, exportCurrentPDF, exportCurrentDocx } from './servic
 import { applyLightTheme } from './themes/light'
 import { applyDarkTheme } from './themes/dark'
 import type { TocItem } from './components/Preview/renderer'
+import { getSuggestedDocumentName } from '../shared/document-name'
 
 interface AppProps {
   onMounted?: () => void
@@ -28,6 +30,10 @@ const App: React.FC<AppProps> = ({ onMounted }) => {
   const isSyncingScroll = useRef(false)
 
   const t = useT()
+  const [showCloseDialog, setShowCloseDialog] = useState(false)
+  const [isSavingBeforeClose, setIsSavingBeforeClose] = useState(false)
+  const closeFileName = getSuggestedDocumentName(documentStore.content)
+
 
   // 通知主进程 React 已挂载完成
   useEffect(() => {
@@ -341,22 +347,30 @@ const App: React.FC<AppProps> = ({ onMounted }) => {
 
   // 关闭窗口前检查未保存
   const handleClose = useCallback(() => {
-    const { isDirty } = documentStore
-    if (isDirty) {
-      const result = window.confirm(t('app.confirmClose'))
-      if (result) {
-        // 确定 → 保存后关闭
-        fileService.save().then(() => window.electronAPI?.closeWindow())
-        return
-      } else {
-        // 取消 → 不保存直接关闭 (先清除脏标记, 绕过 beforeunload)
-        useDocumentStore.getState().setIsDirty(false)
-        window.electronAPI?.closeWindow()
-        return
-      }
+    if (useDocumentStore.getState().isDirty) {
+      setShowCloseDialog(true)
+      return
     }
     window.electronAPI?.closeWindow()
-  }, [documentStore])
+  }, [])
+
+  const handleDiscardAndClose = useCallback(() => {
+    useDocumentStore.getState().setIsDirty(false)
+    window.electronAPI?.closeWindow()
+  }, [])
+
+  const handleSaveAndClose = useCallback(async () => {
+    if (isSavingBeforeClose) return
+    setIsSavingBeforeClose(true)
+    try {
+      const result = await fileService.saveAs()
+      if (result.success) {
+        window.electronAPI?.closeWindow()
+      }
+    } finally {
+      setIsSavingBeforeClose(false)
+    }
+  }, [isSavingBeforeClose])
 
   // 注册 beforeunload（处理 Alt+F4 等）
   useEffect(() => {
@@ -479,6 +493,24 @@ const App: React.FC<AppProps> = ({ onMounted }) => {
         onClose={() => setShowCommandPalette(false)}
         commands={commands}
       />
+
+      <Dialog
+        open={showCloseDialog}
+        onClose={() => { if (!isSavingBeforeClose) setShowCloseDialog(false) }}
+        title={t('app.confirmClose', { fileName: closeFileName })}
+      >
+        <div className="close-dialog-actions">
+          <button className="close-dialog-button close-dialog-save" disabled={isSavingBeforeClose} onClick={handleSaveAndClose}>
+            {t('app.closeSave')}
+          </button>
+          <button className="close-dialog-button" disabled={isSavingBeforeClose} onClick={handleDiscardAndClose}>
+            {t('app.closeDiscard')}
+          </button>
+          <button className="close-dialog-button" disabled={isSavingBeforeClose} autoFocus onClick={() => setShowCloseDialog(false)}>
+            {t('app.closeCancel')}
+          </button>
+        </div>
+      </Dialog>
 
       {/* 状态栏 */}
       <StatusBar

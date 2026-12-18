@@ -142,7 +142,10 @@ export const ja = {
   'app.exportPdf': 'PDF書き出し',
   'app.exportWord': 'Word書き出し',
   'app.toggleTheme': 'テーマ切替',
-  'app.confirmClose': '保存されていない変更があります。閉じる前に保存しますか？\n\n「OK」で保存して閉じる\n「キャンセル」で保存せずに閉じる',
+  'app.confirmClose': '{fileName} に保存しますか？',
+  'app.closeSave': '保存',
+  'app.closeDiscard': '保存しない',
+  'app.closeCancel': 'キャンセル',
   'app.tocHeader': '目次',
 
   // ===== エディター (Editor) =====

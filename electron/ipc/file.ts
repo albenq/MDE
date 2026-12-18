@@ -5,6 +5,7 @@ import { dirname, join, relative, sep } from 'path'
 import { IPC_CHANNELS } from '../../shared/ipc-channels'
 import { resolveImageExtension, buildImageSaveName } from '../../shared/image-utils'
 import { mt } from '../i18n'
+import { getSuggestedDocumentName } from '../../shared/document-name'
 
 // 当前打开的文件状态
 let currentFilePath: string | null = null
@@ -136,7 +137,9 @@ async function saveAs(content: string) {
       { name: 'Markdown', extensions: ['md'] },
       { name: mt('native.allFiles'), extensions: ['*'] }
     ],
-    defaultPath: currentFilePath || 'untitled.md'
+    defaultPath: currentFilePath
+      ? join(dirname(currentFilePath), getSuggestedDocumentName(content))
+      : getSuggestedDocumentName(content)
   })
 
   if (result.canceled || !result.filePath) {

@@ -142,7 +142,10 @@ export const en = {
   'app.exportPdf': 'Export PDF',
   'app.exportWord': 'Export Word',
   'app.toggleTheme': 'Toggle Theme',
-  'app.confirmClose': 'You have unsaved changes. Save before closing?\n\nClick "OK" to save and close\nClick "Cancel" to close without saving',
+  'app.confirmClose': 'Save to {fileName}?',
+  'app.closeSave': 'Save',
+  'app.closeDiscard': 'Don’t Save',
+  'app.closeCancel': 'Cancel',
   'app.tocHeader': 'Outline',
 
   // ===== Editor =====

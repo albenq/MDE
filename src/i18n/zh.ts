@@ -142,7 +142,10 @@ export const zh = {
   'app.exportPdf': '导出 PDF',
   'app.exportWord': '导出 Word',
   'app.toggleTheme': '切换主题',
-  'app.confirmClose': '当前文档尚未保存，是否在关闭前保存？\n\n点击"确定"保存后关闭\n点击"取消"不保存直接关闭',
+  'app.confirmClose': '是否要将更改保存到 {fileName}',
+  'app.closeSave': '保存',
+  'app.closeDiscard': '不保存',
+  'app.closeCancel': '取消',
   'app.tocHeader': '目录',
 
   // ===== 编辑器 (Editor) =====

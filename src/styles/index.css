@@ -366,12 +366,16 @@ html, body, #root {
   background: var(--editor-selection-bg) !important;
 }
 
-/* 反色显示：选中文字的前景色与背景色互换（reverse video）。
-   由 useEditor 的 selectionTextColorField 在选中范围上打上 cm-selectionText 标记，
-   这里强制覆盖所有层级（含语法高亮 span）的文字颜色 */
-.editor-container .cm-selectionText,
-.editor-container .cm-selectionText * {
-  color: var(--editor-selection-text) !important;
+/* Inline selection backgrounds stay visible above line and token backgrounds.
+   Do not set color here: selected text keeps its original syntax colors. */
+.editor-container .cm-selectedText,
+.editor-container .cm-selectedText * {
+  background-color: var(--editor-selection-bg) !important;
+}
+
+/* Let the drawn selection show through on selected lines, including line ends. */
+.editor-container .cm-line:has(.cm-selectedText) {
+  background-color: transparent !important;
 }
 
 .editor-container .cm-content {
@@ -1024,3 +1028,31 @@ html, body, #root {
   color: var(--status-error);
 }
 
+
+.close-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.close-dialog-button {
+  padding: 6px 16px;
+  border: 1px solid var(--border-primary);
+  border-radius: 6px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.close-dialog-button:hover {
+  background: var(--bg-hover);
+}
+
+.close-dialog-save {
+  color: var(--accent-primary);
+}
+
+.close-dialog-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
